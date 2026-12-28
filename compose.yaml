@@ -1,0 +1,23 @@
+name: cyber-gaia
+
+services:
+  sim:
+    profiles: [sim]
+    image: cyber-gaia-sim:m0
+    build: ./sim
+    init: true
+    shm_size: 512m
+    environment:
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./sim:/opt/cyber-gaia:ro
+    # Nav2 gives up without retrying if a node is slow to configure, and the container keeps running.
+    healthcheck:
+      test: [CMD, bash, -c, "source /opt/ros/jazzy/setup.bash && ros2 lifecycle get /bt_navigator | grep -q '^active'"]
+      interval: 10s
+      timeout: 8s
+      start_period: 40s
+      retries: 3
+    command: [bash, /opt/cyber-gaia/start.sh]
