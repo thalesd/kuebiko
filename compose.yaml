@@ -1,4 +1,4 @@
-name: cyber-gaia
+name: kuebiko
 
 services:
   broker:
@@ -14,7 +14,7 @@ services:
   # Plays a recording: FIXTURE=battery docker compose --profile fake up
   fake-robot:
     profiles: [fake]
-    image: cyber-gaia-fake-robot:m1
+    image: kuebiko-fake-robot:m1
     build:
       context: .
       dockerfile: fake-robot/Dockerfile
@@ -31,7 +31,7 @@ services:
 
   bridge:
     profiles: [sim]
-    image: cyber-gaia-bridge:m1
+    image: kuebiko-bridge:m1
     build:
       context: .
       dockerfile: bridge/Dockerfile
@@ -55,7 +55,7 @@ services:
 
   sim:
     profiles: [sim]
-    image: cyber-gaia-sim:m0
+    image: kuebiko-sim:m0
     build: ./sim
     init: true
     shm_size: 512m
@@ -64,7 +64,7 @@ services:
       LIBGL_ALWAYS_SOFTWARE: "1"
       PYTHONUNBUFFERED: "1"
     volumes:
-      - ./sim:/opt/cyber-gaia:ro
+      - ./sim:/opt/kuebiko:ro
     # Nav2 gives up without retrying if a node is slow to configure, and the container keeps running.
     healthcheck:
       test: [CMD, bash, -c, "source /opt/ros/jazzy/setup.bash && ros2 lifecycle get /bt_navigator | grep -q '^active'"]
@@ -72,4 +72,4 @@ services:
       timeout: 8s
       start_period: 40s
       retries: 3
-    command: [bash, /opt/cyber-gaia/start.sh]
+    command: [bash, /opt/kuebiko/start.sh]

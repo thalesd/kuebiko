@@ -1,6 +1,6 @@
 # Central de operações de robôs: spec da etapa 1
 
-Nome provisório: `cyber-gaia`. Licença: MIT.
+Nome: `kuebiko`, o deus-espantalho japonês que não anda, mas sabe tudo o que acontece. Licença: MIT.
 
 ## 1. Objetivo
 

@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 exec docker compose exec -T sim bash -c \
-  'source /opt/ros/jazzy/setup.bash && exec python3 /opt/cyber-gaia/fault.py "$@"' fault "$@"
+  'source /opt/ros/jazzy/setup.bash && exec python3 /opt/kuebiko/fault.py "$@"' fault "$@"
