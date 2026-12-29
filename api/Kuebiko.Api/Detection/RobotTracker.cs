@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Nodes;
 using Kuebiko.Api.Contract;
 
 namespace Kuebiko.Api.Detection;
@@ -10,12 +11,14 @@ public static class RobotTracker
     {
         if (!robot.Connected || robot.LastSeenAt is not { } seen || now - seen >= options.TelemetryTimeout)
             return RobotState.Offline;
-        if (robot.Halted)
+        if (IsStopped(robot, options))
             return RobotState.Stopped;
-        if (robot.ActiveMissionId is null)
-            return RobotState.Idle;
-        return IsMoving(robot, options) ? RobotState.Navigating : RobotState.Stopped;
+        return robot.ActiveMissionId is null ? RobotState.Idle : RobotState.Navigating;
     }
+
+    /// <summary>Whether it stopped in the middle of a mission, even if the connection was lost since.</summary>
+    public static bool IsStopped(RobotSnapshot robot, DetectionOptions options) =>
+        robot.Halted || (robot.ActiveMissionId is not null && !IsMoving(robot, options));
 
     public static (RobotSnapshot Robot, ImmutableArray<MissionChange> Changes) Apply(
         RobotSnapshot robot, RobotMessage message, DateTimeOffset receivedAt, DetectionOptions options) =>
@@ -30,6 +33,7 @@ public static class RobotTracker
             EventMessage { Type: RobotEventType.MissionStarted } started =>
                 Start(robot, started.MissionId, started.Timestamp),
             EventMessage ended => End(robot, ended),
+            ConfigMessage config => (ApplyConfig(robot, config), []),
             _ => (robot, []),
         };
 
@@ -64,7 +68,8 @@ public static class RobotTracker
         robot = robot with
         {
             LastSeenAt = receivedAt,
-            Telemetry = message.Telemetry,
+            LastTelemetry = message,
+            LastAdvanceAt = message.Telemetry.Odometer > robot.Telemetry?.Odometer ? message.Timestamp : robot.LastAdvanceAt,
             Samples = AddSample(robot.Samples, new(message.Timestamp, message.Telemetry.Odometer), options.StoppedWindow),
         };
         var reported = message.Telemetry.MissionId;
@@ -76,6 +81,20 @@ public static class RobotTracker
         var canceled = new MissionChange(robot.ActiveMissionId!.Value, MissionStatus.Canceled, message.Timestamp);
         return (WithoutMission(robot, halted: false), [canceled]);
     }
+
+    private static RobotSnapshot ApplyConfig(RobotSnapshot robot, ConfigMessage message)
+    {
+        var config = JsonNode.Parse(message.ValuesJson)!.AsObject().ToImmutableSortedDictionary(
+            property => property.Key,
+            property => property.Value!.ToJsonString() is var value
+                && robot.Config.TryGetValue(property.Key, out var known) && known.Value == value
+                    ? known : new Setting(property.Value!.ToJsonString(), message.Timestamp, message.Id));
+        robot = robot with { Config = config };
+        return robot.ReferenceConfig.IsEmpty ? robot with { ReferenceConfig = Values(config) } : robot;
+    }
+
+    private static ImmutableSortedDictionary<string, string> Values(ImmutableSortedDictionary<string, Setting> config) =>
+        config.ToImmutableSortedDictionary(setting => setting.Key, setting => setting.Value.Value);
 
     private static (RobotSnapshot, ImmutableArray<MissionChange>) Start(
         RobotSnapshot robot, Guid mission, DateTimeOffset at)
@@ -103,7 +122,11 @@ public static class RobotTracker
         // A mission already replaced by another says nothing about the robot now.
         var current = robot.ActiveMissionId ?? robot.LastMissionId ?? message.MissionId;
         if (current == message.MissionId)
+        {
             robot = WithoutMission(robot with { ActiveMissionId = current }, halted: status != MissionStatus.Succeeded);
+            if (status == MissionStatus.Succeeded && !robot.Config.IsEmpty)
+                robot = robot with { ReferenceConfig = Values(robot.Config), ReferenceMissionId = current };
+        }
         return (robot, [new(message.MissionId, status, message.Timestamp, message.Reason)]);
     }
 
@@ -111,7 +134,6 @@ public static class RobotTracker
     {
         LastMissionId = robot.ActiveMissionId,
         ActiveMissionId = null,
-        MissionStartedAt = null,
         Halted = halted,
     };
 }

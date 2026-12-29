@@ -59,6 +59,97 @@ namespace Kuebiko.Api.Data.Migrations
                     b.ToTable("config_snapshots");
                 });
 
+            modelBuilder.Entity("Kuebiko.Api.Data.IncidentEvidenceRow", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Cause")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cause");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("IncidentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("incident_id");
+
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<DateTimeOffset>("Timestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("timestamp");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IncidentId");
+
+                    b.ToTable("incident_evidence", (string)null);
+                });
+
+            modelBuilder.Entity("Kuebiko.Api.Data.IncidentRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Cause")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cause");
+
+                    b.Property<Guid?>("MissionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("mission_id");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("RobotId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("robot_id");
+
+                    b.Property<int>("RuleVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("rule_version");
+
+                    b.Property<DateTimeOffset>("StoppedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stopped_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RobotId", "StoppedAt");
+
+                    b.HasIndex(new[] { "RobotId" }, "one_open_incident_per_robot")
+                        .IsUnique()
+                        .HasFilter("resolved_at IS NULL");
+
+                    b.ToTable("incidents");
+                });
+
             modelBuilder.Entity("Kuebiko.Api.Data.MissionRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -157,29 +248,10 @@ namespace Kuebiko.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("id");
 
-                    b.Property<Guid?>("ActiveMissionId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("active_mission_id");
-
-                    b.Property<bool>("Connected")
-                        .HasColumnType("boolean")
-                        .HasColumnName("connected");
-
-                    b.Property<bool>("Halted")
-                        .HasColumnType("boolean")
-                        .HasColumnName("halted");
-
-                    b.Property<Guid?>("LastMissionId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("last_mission_id");
-
-                    b.Property<DateTimeOffset?>("LastSeenAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("last_seen_at");
-
-                    b.Property<DateTimeOffset?>("MissionStartedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("mission_started_at");
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("snapshot");
 
                     b.HasKey("Id");
 
@@ -240,12 +312,30 @@ namespace Kuebiko.Api.Data.Migrations
 
                     b.HasKey("MessageId");
 
-                    b.HasIndex("RobotId", "ReceivedAt");
+                    b.HasIndex("RobotId", "Timestamp");
 
                     b.ToTable("telemetry");
                 });
 
             modelBuilder.Entity("Kuebiko.Api.Data.ConfigSnapshotRow", b =>
+                {
+                    b.HasOne("Kuebiko.Api.Data.RobotRow", null)
+                        .WithMany()
+                        .HasForeignKey("RobotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kuebiko.Api.Data.IncidentEvidenceRow", b =>
+                {
+                    b.HasOne("Kuebiko.Api.Data.IncidentRow", null)
+                        .WithMany("Evidence")
+                        .HasForeignKey("IncidentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kuebiko.Api.Data.IncidentRow", b =>
                 {
                     b.HasOne("Kuebiko.Api.Data.RobotRow", null)
                         .WithMany()
@@ -279,6 +369,11 @@ namespace Kuebiko.Api.Data.Migrations
                         .HasForeignKey("RobotId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Kuebiko.Api.Data.IncidentRow", b =>
+                {
+                    b.Navigation("Evidence");
                 });
 #pragma warning restore 612, 618
         }

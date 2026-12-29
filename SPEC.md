@@ -143,8 +143,8 @@ Regras do estado:
 Regras do incidente:
 
 - Entrar em `Stopped` abre um incidente. Existe **no máximo um incidente aberto por robô**, garantido por índice único parcial no banco.
-- `stoppedAt` é o momento do último avanço do `odometer`, não o da detecção. Manobras de recuperação não contam como movimento.
-- O incidente fecha quando uma missão nova avança 0,5 m ou termina com sucesso.
+- `stoppedAt` é o momento do último avanço do `odometer`, não o da detecção. Manobras de recuperação não contam como movimento. Se o robô não avançou nada na missão, é o início dela: o tempo ocioso anterior não é parada.
+- O incidente fecha quando uma missão avança 0,5 m ou termina com sucesso. Pode ser uma missão nova ou a mesma, se ela voltou a andar antes de abortar.
 - `downtime = resolvedAt - stoppedAt`. Essa é a métrica de negócio do projeto.
 - `Offline` durante um incidente não o fecha.
 - Se a conexão cair sem incidente aberto, a tela mostra `Offline`, mas nenhum incidente é criado nesta etapa.
@@ -165,6 +165,9 @@ O diagnóstico é feito ao abrir o incidente e **refeito quando a missão aborta
 | `obstacle` | Missão abortada **e** `nearObstacleRatio` de 0,8 ou mais na última telemetria antes do abort |
 | `unknown` | Nenhuma condição ou mais de uma atendida |
 
+- O diagnóstico só é refeito no abort da missão que abriu o incidente. O abort de outra missão, antes de o robô voltar a andar, faz parte da mesma parada.
+- A bateria é avaliada só na abertura: se ela acabar depois, com o robô já parado, não foi a causa.
+- Para `obstacle`, a última telemetria precisa ter menos de 10 s no momento do abort. Uma leitura antiga não prova nada.
 - Se mais de uma condição for atendida, a causa é `unknown` e a tela lista todas as candidatas com suas evidências.
 - **Errar a causa é pior que dizer `unknown`.** Nunca desempatar por palpite.
 - Cada evidência guarda descrição, valor, horário e o `messageId` de origem.

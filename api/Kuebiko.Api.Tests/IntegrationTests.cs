@@ -67,6 +67,7 @@ public sealed class IntegrationTests : IAsyncLifetime
             Assert.Equal(MissionStatus.Succeeded, mission.Status);
             Assert.True(mission.EndedAt > mission.StartedAt);
         });
+        Assert.False(await database.Incidents.AnyAsync(row => row.RobotId == _robotId, Cancellation));
         Assert.Equal(4, await database.RobotEvents.CountAsync(row => row.RobotId == _robotId, Cancellation));
 
         var robot = await api.CreateClient().GetFromJsonAsync<RobotDetail>($"/api/robots/{_robotId}", Json, Cancellation);
@@ -95,6 +96,7 @@ public sealed class IntegrationTests : IAsyncLifetime
             [MissionStatus.Succeeded, MissionStatus.BatteryDepleted, MissionStatus.Succeeded],
             await database.Missions.Where(row => row.RobotId == _robotId).OrderBy(row => row.StartedAt)
                 .Select(row => row.Status).ToListAsync(Cancellation));
+        Assert.Equal(1, await database.Incidents.CountAsync(row => row.RobotId == _robotId, Cancellation));
     }
 
     [Fact]
@@ -121,6 +123,68 @@ public sealed class IntegrationTests : IAsyncLifetime
         await PublishAsync([records[restarted]]); // Nobody is listening now.
         await using (var api = await StartApiAsync())
             await WaitForStateAsync(api, RobotState.Navigating);
+    }
+
+    [Theory]
+    [InlineData("battery", "battery_depleted", "battery_depleted")]
+    [InlineData("obstacle", "obstacle", "obstacle")]
+    [InlineData("config", "configuration", "configuration")]
+    [InlineData("config_and_obstacle", "unknown", "configuration,obstacle")]
+    public async Task Fault_is_diagnosed_across_restarts_and_resolved(string fixture, string cause, string candidates)
+    {
+        var records = Fixture.LoadAs(fixture, _robotId);
+        var failed = records.FindIndex(record => record.Type is "mission_aborted" or "battery_depleted");
+        Guid id;
+        await using (var api = await StartApiAsync())
+        {
+            await PublishAsync(records[..failed]);
+            await WaitForAsync(api, database => database.Telemetry.CountAsync(row => row.RobotId == _robotId),
+                records[..failed].Count(record => record.Channel == "telemetry"));
+        }
+        await PublishAsync([records[failed]]); // Nobody is listening now.
+        await using (var api = await StartApiAsync())
+        {
+            await WaitForAsync(api, database => database.RobotEvents.CountAsync(row => row.RobotId == _robotId), 4);
+            var open = await GetAsync($"/api/incidents?robotId={_robotId}&status=open", api);
+            Assert.Equal(1, open.GetProperty("total").GetInt32());
+            Assert.Equal(cause, open.GetProperty("items")[0].GetProperty("cause").GetString());
+            id = open.GetProperty("items")[0].GetProperty("id").GetGuid();
+        }
+        await using (var api = await StartApiAsync())
+        {
+            await PublishAsync(records[(failed + 1)..]);
+            await WaitForAsync(api, database => database.Incidents.CountAsync(
+                row => row.RobotId == _robotId && row.ResolvedAt != null), 1);
+            Assert.Equal(0, (await GetAsync($"/api/incidents?robotId={_robotId}&status=open", api)).GetProperty("total").GetInt32());
+
+            var incident = await GetAsync($"/api/incidents/{id}", api);
+            Assert.Equal(cause, incident.GetProperty("cause").GetString());
+            Assert.Equal(candidates, string.Join(',', incident.GetProperty("candidates").EnumerateArray()));
+            Assert.InRange(incident.GetProperty("downtimeSeconds").GetDouble(), 1, 90);
+            Assert.Equal(records[failed].Message["payload"]!["missionId"]!.ToString(),
+                incident.GetProperty("mission").GetProperty("id").GetString());
+
+            var ids = records.Select(record => (string)record.Message["messageId"]!).ToHashSet();
+            Assert.All(incident.GetProperty("evidence").EnumerateArray(),
+                evidence => Assert.Contains(evidence.GetProperty("messageId").GetString()!, ids));
+            var stoppedAt = incident.GetProperty("stoppedAt").GetDateTimeOffset();
+            var times = incident.GetProperty("telemetry").EnumerateArray()
+                .Select(point => point.GetProperty("at").GetDateTimeOffset()).ToList();
+            Assert.Contains(times, at => at < stoppedAt);
+            Assert.Contains(times, at => at > stoppedAt);
+            Assert.All(times, at => Assert.InRange(at, stoppedAt.AddSeconds(-60), stoppedAt.AddSeconds(60)));
+        }
+    }
+
+    [Theory]
+    [InlineData("/api/incidents?status=closed", HttpStatusCode.BadRequest)]
+    [InlineData("/api/incidents?page=0", HttpStatusCode.BadRequest)]
+    [InlineData("/api/incidents?pageSize=101", HttpStatusCode.BadRequest)]
+    [InlineData("/api/incidents/00000000-0000-0000-0000-000000000000", HttpStatusCode.NotFound)]
+    public async Task Bad_incident_request_is_refused(string path, HttpStatusCode expected)
+    {
+        await using var api = await StartApiAsync();
+        Assert.Equal(expected, (await api.CreateClient().GetAsync(path, Cancellation)).StatusCode);
     }
 
     [Fact]
@@ -157,6 +221,9 @@ public sealed class IntegrationTests : IAsyncLifetime
                 DateTimeOffset.UnixEpoch, options).Robot;
         return [.. robot.Samples];
     }
+
+    private static Task<JsonElement> GetAsync(string path, WebApplicationFactory<Program> api) =>
+        api.CreateClient().GetFromJsonAsync<JsonElement>(path, Cancellation);
 
     private async Task<WebApplicationFactory<Program>> StartApiAsync()
     {

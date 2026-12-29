@@ -6,6 +6,7 @@ using Kuebiko.Api.Ingestion;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddObservability();
 builder.Services.Configure<DetectionOptions>(builder.Configuration.GetSection("Detection"));
 builder.Services.Configure<MqttOptions>(builder.Configuration.GetSection("Mqtt"));
 builder.Services.ConfigureHttpJsonOptions(json =>

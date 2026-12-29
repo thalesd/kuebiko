@@ -101,7 +101,9 @@ public sealed class MqttWorker(
         try
         {
             var message = MessageParser.Parse(topic, received.ApplicationMessage.Payload.ToArray());
-            await RetryAsync(() => ingestor.IngestAsync(message, receivedAt, stopping), stopping);
+            var isNew = false;
+            await RetryAsync(async () => isNew = await ingestor.IngestAsync(message, receivedAt, stopping), stopping);
+            Count(topic, isNew ? "saved" : "repeated");
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
@@ -109,11 +111,13 @@ public sealed class MqttWorker(
         }
         catch (ContractException exception)
         {
+            Count(topic, "refused");
             logger.LogWarning("Message refused: {Error}", exception.Message);
         }
         catch (Exception exception)
         {
             // Retrying a message that can never be saved would block all the others.
+            Count(topic, "discarded");
             logger.LogError(exception, "Message on {Topic} discarded", topic);
         }
         try
@@ -126,6 +130,9 @@ public sealed class MqttWorker(
             logger.LogDebug(exception, "Message on {Topic} not acknowledged", topic);
         }
     }
+
+    private static void Count(string topic, string result) => Observability.Messages.Add(1,
+        new("channel", topic[(topic.LastIndexOf('/') + 1)..]), new("result", result));
 
     private async Task RetryAsync(Func<Task> action, CancellationToken stopping)
     {

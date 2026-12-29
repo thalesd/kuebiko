@@ -29,13 +29,15 @@ services:
 
   api:
     profiles: [sim, fake]
-    image: kuebiko-api:m2
+    image: kuebiko-api:m3
     build:
       context: .
       dockerfile: api/Dockerfile
     environment:
       ConnectionStrings__Operations: Host=db;Database=kuebiko;Username=kuebiko;Password=kuebiko
       Mqtt__Host: broker
+      # Where to send traces, metrics and logs of the API. Empty: nowhere.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     # No login in this stage: do not expose it beyond this machine.
     ports:
       - 127.0.0.1:5080:8080
@@ -53,7 +55,7 @@ services:
   # Used by scripts/test.
   api-tests:
     profiles: [test]
-    image: kuebiko-api-tests:m2
+    image: kuebiko-api-tests:m3
     build:
       context: .
       dockerfile: api/Dockerfile

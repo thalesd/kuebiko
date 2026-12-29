@@ -34,6 +34,24 @@ succeeds at once. `--trace` prints one line per second.
 
 In the M0 runs below, `battery` only canceled the mission: the simulated battery arrived with the bridge, in M1.
 
+## Watch the diagnosis
+
+With the system running, the API reports each incident in its log and at http://127.0.0.1:5080/api/incidents.
+
+```bash
+docker compose logs -f --no-log-prefix api | grep Incident        # in a second terminal
+curl -s "http://127.0.0.1:5080/api/incidents?status=open"
+curl -s http://127.0.0.1:5080/api/incidents/<id>                  # evidence and telemetry around the stop
+```
+
+1. Drive one normal mission first. It gives the `config` rule a successful mission to compare with.
+2. Drive a mission with the fault. The incident usually opens as `Unknown`, about 15 s after the robot stops, and gets
+   its cause when Nav2 aborts. With `battery` the cause is immediate.
+3. Undo the fault and drive another mission. The incident is resolved once the robot has driven 0.5 m.
+
+For two faults at once, run `scripts/fault config on` in the second terminal while a mission with `obstacle on` has not
+aborted yet (it takes 17 to 23 s). The cause must be `Unknown`, with both candidates in the evidence.
+
 ## Results with these values
 
 Seven runs of each fault, spread over eight fresh simulators. Every mission driven after undoing a fault succeeded.
