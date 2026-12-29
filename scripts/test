@@ -12,8 +12,8 @@ web=$!
 
 python_tests() {
   docker run --rm -v "$PWD:/repo:ro" -w /repo -e PYTHONDONTWRITEBYTECODE=1 \
-    -e PYTHONPATH=contract:bridge:fake-robot kuebiko-fake-robot:m1 \
-    sh -c 'for suite in contract bridge fake-robot; do python -m unittest discover -s $suite/tests || failed=1; done; exit ${failed:-0}'
+    -e PYTHONPATH=contract:bridge:fake-robot:scripts kuebiko-fake-robot:m1 \
+    sh -c 'for suite in contract bridge fake-robot scripts; do python -m unittest discover -s $suite/tests || failed=1; done; exit ${failed:-0}'
 }
 python_tests &
 python=$!

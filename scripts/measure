@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Measure the acceptance criteria (section 10 of SPEC.md) on the real simulator, with the real API.
+#   scripts/measure <battery|obstacle|config|normal> [runs=10]   one scenario, to docs/results/<scenario>.json
+#   scripts/measure report                                       all of them, to docs/results/README.md
+# Every scenario has a simulator, a database and an API port of its own, so several can run at the same time.
+# Start them at least 10 s apart: Nav2 can fail to start on a busy machine.
+# SKIP_BUILD=1 uses the images as they are. The results say so.
+# Leaves logs/measure-<scenario>.log (every container). Exits with 1 if a criterion is not met.
+# Tests: python3 -m unittest discover -s scripts/tests
+set -euo pipefail
+cd "$(dirname "$0")/.."
+exec python3 -u scripts/measure.py "$@" < /dev/null # Or the probe would read the input of the caller.
