@@ -7,6 +7,8 @@ cleanup() { docker compose --profile test down -v -t 1 >/dev/null 2>&1 || true; 
 cleanup
 trap cleanup EXIT
 docker compose --profile fake --profile test build -q fake-robot api-tests
+docker build -q -f web/Dockerfile --target test . >/dev/null & # The tests of the screen run during the build.
+web=$!
 
 python_tests() {
   docker run --rm -v "$PWD:/repo:ro" -w /repo -e PYTHONDONTWRITEBYTECODE=1 \
@@ -18,4 +20,5 @@ python=$!
 failed=0
 docker compose --profile test run --rm -T api-tests || failed=1
 wait "$python" || failed=1
+wait "$web" || { echo "the tests of web/ failed" >&2; failed=1; }
 exit "$failed"

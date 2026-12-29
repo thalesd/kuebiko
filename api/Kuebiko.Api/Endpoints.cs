@@ -8,7 +8,10 @@ using Microsoft.EntityFrameworkCore;
 namespace Kuebiko.Api;
 
 public sealed record RobotSummary(
-    string Id, RobotState State, double? BatteryPercent, Guid? MissionId, DateTimeOffset? LastSeenAt);
+    string Id, RobotState State, double? BatteryPercent, Guid? MissionId, DateTimeOffset? LastSeenAt,
+    OpenIncident? OpenIncident);
+
+public sealed record OpenIncident(Guid Id, Cause Cause, DateTimeOffset StoppedAt);
 
 public sealed record RobotDetail(
     string Id, RobotState State, double? BatteryPercent, Guid? MissionId, DateTimeOffset? LastSeenAt,
@@ -18,7 +21,12 @@ public sealed record RobotConfiguration(string Hash, DateTimeOffset Timestamp, J
 
 public sealed record IncidentSummary(
     Guid Id, string RobotId, Guid? MissionId, Cause Cause, DateTimeOffset StoppedAt, DateTimeOffset OpenedAt,
-    DateTimeOffset? ResolvedAt, double? DowntimeSeconds);
+    DateTimeOffset? ResolvedAt, double? DowntimeSeconds)
+{
+    public static IncidentSummary From(string robotId, Incident incident) => new(
+        incident.Id, robotId, incident.MissionId, incident.Cause, incident.StoppedAt, incident.OpenedAt,
+        incident.ResolvedAt, incident.Downtime?.TotalSeconds);
+}
 
 public sealed record IncidentPage(IReadOnlyList<IncidentSummary> Items, int Page, int PageSize, int Total);
 
@@ -44,8 +52,7 @@ public static class Endpoints
 
     public static void MapEndpoints(this IEndpointRouteBuilder routes)
     {
-        routes.MapGet("/api/robots", (RobotRegistry registry) => registry.All.Select(robot => new RobotSummary(
-            robot.Id, registry.StateOf(robot), robot.Telemetry?.BatteryPercent, robot.ActiveMissionId, robot.LastSeenAt)));
+        routes.MapGet("/api/robots", (RobotRegistry registry) => registry.All.Select(registry.Summarize));
 
         routes.MapGet("/api/robots/{id}", async (
             string id, RobotRegistry registry, OperationsContext database, CancellationToken cancellation) =>

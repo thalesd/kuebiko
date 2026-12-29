@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
@@ -7,6 +8,7 @@ using Kuebiko.Api.Data;
 using Kuebiko.Api.Detection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MQTTnet;
@@ -176,6 +178,35 @@ public sealed class IntegrationTests : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public async Task Screen_is_told_of_everything_without_asking()
+    {
+        await using var api = await StartApiAsync();
+        var received = new ConcurrentQueue<(string Name, JsonElement Body)>();
+        await using var screen = new HubConnectionBuilder().WithUrl(
+            new Uri(api.Server.BaseAddress, "/hubs/operations"),
+            connection => connection.HttpMessageHandlerFactory = _ => api.Server.CreateHandler()).Build();
+        foreach (var name in new[] { "robotUpdated", "incidentOpened", "incidentUpdated" })
+            screen.On<JsonElement>(name, body => received.Enqueue((name, body)));
+        await screen.StartAsync(Cancellation);
+
+        await PublishAsync(Fixture.LoadAs("obstacle", _robotId));
+        await UntilAsync(() => Task.FromResult(received.Any(call => call.Name == "incidentUpdated"
+            && call.Body.GetProperty("resolvedAt").ValueKind != JsonValueKind.Null)), () => $"never told of the resolution, only {string.Join(',', received.Select(call => call.Name).CountBy(name => name))}");
+
+        var incidents = received.Where(call => call.Name != "robotUpdated").ToList();
+        Assert.Equal(["incidentOpened", "incidentUpdated", "incidentUpdated"], incidents.Select(call => call.Name));
+        Assert.Equal(["unknown", "obstacle", "obstacle"], incidents.Select(call => call.Body.GetProperty("cause").GetString()));
+        var id = incidents[0].Body.GetProperty("id").GetGuid();
+        Assert.Contains(received, call => call.Name == "robotUpdated"
+            && call.Body.GetProperty("state").GetString() == "Stopped"
+            && call.Body.GetProperty("openIncident").GetProperty("id").GetGuid() == id);
+
+        // Silence is not a message, but the screen must learn of it: the telemetry timeout is 10 s.
+        await UntilAsync(() => Task.FromResult(received.Last(call => call.Name == "robotUpdated")
+            .Body.GetProperty("state").GetString() == "Offline"), () => "never told that the robot went silent", seconds: 13);
+    }
+
     [Theory]
     [InlineData("/api/incidents?status=closed", HttpStatusCode.BadRequest)]
     [InlineData("/api/incidents?page=0", HttpStatusCode.BadRequest)]
@@ -275,12 +306,12 @@ public sealed class IntegrationTests : IAsyncLifetime
         api.Services.GetRequiredService<IDbContextFactory<OperationsContext>>().CreateDbContext();
 
     /// <summary>Shorter than the telemetry timeout, after which every robot is offline.</summary>
-    private static async Task UntilAsync(Func<Task<bool>> condition, Func<string> failure)
+    private static async Task UntilAsync(Func<Task<bool>> condition, Func<string> failure, int seconds = 8)
     {
         var elapsed = Stopwatch.StartNew();
         while (!await condition())
         {
-            if (elapsed.Elapsed > TimeSpan.FromSeconds(8))
+            if (elapsed.Elapsed > TimeSpan.FromSeconds(seconds))
                 Assert.Fail(failure());
             await Task.Delay(50, Cancellation);
         }

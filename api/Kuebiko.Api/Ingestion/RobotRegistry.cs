@@ -17,6 +17,10 @@ public sealed class RobotRegistry(IOptions<DetectionOptions> options, TimeProvid
 
     public RobotState StateOf(RobotSnapshot robot) => RobotTracker.StateAt(robot, clock.GetUtcNow(), options.Value);
 
+    public RobotSummary Summarize(RobotSnapshot robot) => new(
+        robot.Id, StateOf(robot), robot.Telemetry?.BatteryPercent, robot.ActiveMissionId, robot.LastSeenAt,
+        robot.OpenIncident is { } open ? new(open.Id, open.Cause, open.StoppedAt) : null);
+
     public void Set(RobotSnapshot robot) => _robots[robot.Id] = robot;
 
     public async Task RestoreAsync(OperationsContext database, CancellationToken cancellation)

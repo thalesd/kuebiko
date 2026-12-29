@@ -1,0 +1,13 @@
+# Opens Gazebo and RViz on the desktop, through WSLg:
+# docker compose -f compose.yaml -f compose.gui.yaml --profile sim up -d --build --wait
+services:
+  sim:
+    image: kuebiko-sim-gui:m4
+    build:
+      target: gui
+    environment:
+      GUI: "1"
+      DISPLAY: ${DISPLAY:-:0}
+      QT_X11_NO_MITSHM: "1" # Containers do not share memory with the X server.
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix

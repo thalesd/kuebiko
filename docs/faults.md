@@ -12,6 +12,14 @@ docker compose --profile sim down
 
 The first build downloads about 900 packages. After that the simulator was ready in 9 to 15 s.
 
+The operator's screen is at http://127.0.0.1:5090. To also open Gazebo and RViz, on a Linux desktop or in WSL2 with WSLg:
+
+```bash
+docker compose -f compose.yaml -f compose.gui.yaml --profile sim up -d --build --wait
+```
+
+The windows are drawn by the CPU and slow the simulation down: do not measure with them open.
+
 ## Cause and undo a fault
 
 `scripts/probe` sends one mission and prints what it measured. With `--fault` it causes the fault after

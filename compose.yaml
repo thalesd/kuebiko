@@ -29,7 +29,7 @@ services:
 
   api:
     profiles: [sim, fake]
-    image: kuebiko-api:m3
+    image: kuebiko-api:m4
     build:
       context: .
       dockerfile: api/Dockerfile
@@ -52,10 +52,26 @@ services:
       db:
         condition: service_healthy
 
+  # The operator's screen: http://127.0.0.1:5090
+  web:
+    profiles: [sim, fake]
+    image: kuebiko-web:m4
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - 127.0.0.1:5090:8080
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/]
+      interval: 2s
+      timeout: 4s
+      retries: 15
+    depends_on: [api] # It starts without the API and tells when it is missing.
+
   # Used by scripts/test.
   api-tests:
     profiles: [test]
-    image: kuebiko-api-tests:m3
+    image: kuebiko-api-tests:m4
     build:
       context: .
       dockerfile: api/Dockerfile
@@ -119,7 +135,9 @@ services:
   sim:
     profiles: [sim]
     image: kuebiko-sim:m0
-    build: ./sim
+    build:
+      context: ./sim
+      target: sim
     init: true
     shm_size: 512m
     environment:

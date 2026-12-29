@@ -9,7 +9,7 @@ namespace Kuebiko.Api.Ingestion;
 /// <summary>Saves a message and its effects in one transaction. Messages must come one at a time.</summary>
 public sealed class Ingestor(
     IDbContextFactory<OperationsContext> databases, RobotRegistry registry, IOptions<DetectionOptions> options,
-    ILogger<Ingestor> logger)
+    OperationsNotifier notifier, ILogger<Ingestor> logger)
 {
     /// <returns>False if the message had already been processed.</returns>
     public async Task<bool> IngestAsync(RobotMessage message, DateTimeOffset receivedAt, CancellationToken cancellation)
@@ -31,8 +31,12 @@ public sealed class Ingestor(
             await SaveIncidentAsync(database, message.RobotId, incident, cancellation);
         await database.SaveChangesAsync(cancellation);
         registry.Set(robot); // Only now: if saving failed, the message will be applied again.
+        await notifier.RobotChangedAsync(robot);
         if (incident is not null)
+        {
             Report(message, incident);
+            await notifier.IncidentChangedAsync(message.RobotId, incident, isNew: incident.Id == message.Id);
+        }
         return true;
     }
 
