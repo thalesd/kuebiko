@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Cause or undo a fault in the running simulation. Usage: fault.py <fault> <on|off>"""
 import argparse
+import json
 import math
 import re
 import sys
 import time
+from datetime import datetime, timezone
 
 import rclpy
 from gz.msgs10.boolean_pb2 import Boolean
@@ -20,6 +22,7 @@ from tf2_ros import Buffer, TransformListener
 CAGE = "fault_cage"
 COSTMAPS = ("/local_costmap/local_costmap", "/global_costmap/global_costmap")
 DEFAULT_RADIUS = 0.22
+DEPLETED_PERCENT = 3.0
 
 
 def cage_sdf(distance, thickness=0.05, height=0.5, sides=8):
@@ -46,6 +49,10 @@ def gz(service, request):
         raise RuntimeError(f"{service} failed")
 
 
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
 def world_name():
     for service in GzNode().service_list():
         if match := re.fullmatch(r"/world/([^/]+)/create", service):
@@ -56,6 +63,7 @@ def world_name():
 class Faults(Node):
     def __init__(self):
         super().__init__("fault_injector")
+        self.at = self.confirmed_at = None  # Just before the first change, and after the last one took effect.
         self.tf = Buffer()
         self.listener = TransformListener(self.tf, self)
 
@@ -89,12 +97,16 @@ class Faults(Node):
             x, y, yaw = self.robot_pose()
             request.pose.position.x, request.pose.position.y = x, y
             request.pose.orientation.z, request.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
+            self.at = now()
             gz(f"/world/{world}/create/blocking", request)
+            self.confirmed_at = now()
             time.sleep(1)
             drift = math.dist((x, y), self.robot_pose()[:2])
             print(f"robot is {drift:.2f} m from the centre of the boxes")
         else:
+            self.at = now()
             gz(f"/world/{world}/remove/blocking", Entity(name=CAGE, type=Entity.MODEL))
+            self.confirmed_at = now()
 
     def config(self, on, radius):
         value = ParameterValue(type=ParameterType.PARAMETER_DOUBLE,
@@ -104,13 +116,15 @@ class Faults(Node):
 
     def set_parameter(self, node, name, value):
         request = SetParameters.Request(parameters=[Parameter(name=name, value=value)])
+        self.at = self.at or now()
         result = self.call(SetParameters, f"{node}/set_parameters", request).results[0]
         if not result.successful:
             raise RuntimeError(f"{node}: {result.reason}")
+        self.confirmed_at = now()
 
     def battery(self, on):
         """The bridge simulates the battery and cancels the mission when it runs out."""
-        value = ParameterValue(type=ParameterType.PARAMETER_DOUBLE, double_value=3.0 if on else 100.0)
+        value = ParameterValue(type=ParameterType.PARAMETER_DOUBLE, double_value=DEPLETED_PERCENT if on else 100.0)
         self.set_parameter("/bridge", "battery_percent", value)
 
 
@@ -132,7 +146,10 @@ def main():
             node.battery(on)
     except RuntimeError as error:
         sys.exit(f"fault: {error}")
-    print(f"{args.fault} {args.state}")
+    parameters = {"obstacle": {"distanceMeters": args.distance}, "config": {"robotRadiusMeters": args.radius},
+                  "battery": {"batteryPercent": DEPLETED_PERCENT}}[args.fault]
+    print(json.dumps({"fault": args.fault, "state": args.state, "at": node.at, "confirmedAt": node.confirmed_at,
+                      "parameters": parameters if on else {}}))
 
 
 if __name__ == "__main__":

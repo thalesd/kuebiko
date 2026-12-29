@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Record a fixture from a fresh simulator: scripts/record <normal|battery|obstacle|config>
+# Saves the MQTT messages to fixtures/<name>.jsonl and, from the same run, the ROS topics to bags/<name>/bag
+# (rosbag2, MCAP) with bags/<name>/manifest.json: true cause, when it was caused, versions, configuration.
 # Leaves logs/<name>.out (what this script did) and logs/<name>.log (every container).
 # Story: one successful mission, one mission with the fault, the fault undone, one successful mission.
 set -euo pipefail
@@ -8,42 +10,60 @@ name=$1
 case $name in normal|battery|obstacle|config) ;; *) echo "unknown recording: $name" >&2; exit 2 ;; esac
 export COMPOSE_PROJECT_NAME="record-$name"
 partial=$(mktemp)
+events=$(mktemp)
+bag="$PWD/bags/.partial-$name"
 mkdir -p logs
 exec > >(tee "logs/$name.out") 2>&1
 
 remove() {
-  docker rm -f "$COMPOSE_PROJECT_NAME" >/dev/null 2>&1 || true
+  docker rm -f "$COMPOSE_PROJECT_NAME" "$COMPOSE_PROJECT_NAME-bag" >/dev/null 2>&1 || true
   docker compose --profile sim --profile fake down -t 5 >/dev/null 2>&1 || true
 }
 finish() {
   docker compose --profile sim logs --no-color --timestamps > "logs/$name.log" 2>&1 || true
+  docker logs "$COMPOSE_PROJECT_NAME-bag" >> "logs/$name.log" 2>&1 || true
   remove
-  rm -f "$partial"
+  rm -rf "$partial" "$events" "$bag"
 }
+rm -rf "$bag" && mkdir -p "$bag"
 remove # An interrupted recording leaves containers behind, and a reused simulator is not a fresh one.
 trap finish EXIT
 
 docker compose --profile sim up -d --wait
 docker compose run -T --no-deps --name "$COMPOSE_PROJECT_NAME" fake-robot python record.py > "$partial" &
 recorder=$!
+ros() { docker compose exec -T sim bash -c 'source /opt/ros/jazzy/setup.bash && exec python3 /opt/kuebiko/"$@"' _ "$@"; }
+ros manifest.py setup > "$events"
+docker compose run -d --no-deps --name "$COMPOSE_PROJECT_NAME-bag" -v "$bag:/out" sim bash /opt/kuebiko/bag.sh >/dev/null
 
 expect() { # <outcome> <probe arguments>
   local outcome=$1 result; shift
-  result=$(scripts/probe "$@" | tail -1); echo "$result"
+  result=$(scripts/probe "$@"); tee -a "$events" <<< "$result"
   grep -q "\"outcome\": \"$outcome\"" <<< "$result" || { echo "expected $outcome" >&2; exit 1; }
 }
-sleep 3
-kill -0 "$recorder" 2>/dev/null || { echo "the recorder is not running" >&2; exit 1; }
+sleep 5
+kill -0 "$recorder" 2>/dev/null || { echo "the MQTT recorder is not running" >&2; exit 1; }
+[ "$(docker inspect -f '{{.State.Running}}' "$COMPOSE_PROJECT_NAME-bag")" = true ] || { echo "the bag recorder is not running" >&2; exit 1; }
 expect succeeded -- 0.0 2.0
 case $name in
   normal) ;;
-  battery) expect canceled --fault 'battery on' -- -2.0 -0.5; scripts/fault battery off ;;
-  *) expect aborted --fault "$name on" -- -2.0 -0.5; scripts/fault "$name" off ;;
+  battery) expect canceled --fault 'battery on' -- -2.0 -0.5; scripts/fault battery off | tee -a "$events" ;;
+  *) expect aborted --fault "$name on" -- -2.0 -0.5; scripts/fault "$name" off | tee -a "$events" ;;
 esac
 sleep 2
 expect succeeded -- -2.0 -0.5
 sleep 3
 docker stop "$COMPOSE_PROJECT_NAME" >/dev/null
 wait "$recorder"
+docker kill --signal INT "$COMPOSE_PROJECT_NAME-bag" >/dev/null # Without it the MCAP file has no index.
+timeout 30 docker wait "$COMPOSE_PROJECT_NAME-bag" >/dev/null
+
+changes=$(git -c core.fileMode=false status --porcelain -- . ':!fixtures' ':!bags')
+project=$(printf '{"gitCommit":"%s","gitDirty":%s,"simImage":"%s"}' "$(git rev-parse HEAD)" \
+  "$([ -n "$changes" ] && echo true || echo false)" "$(docker inspect -f '{{.Image}}' "$COMPOSE_PROJECT_NAME-sim-1")")
+docker compose run --rm -T --no-deps -v "$bag:/out" sim \
+  python3 /opt/kuebiko/manifest.py write "$name" /out "$project" < "$events"
+rm -rf "bags/$name" && mv "$bag" "bags/$name"
 cp "$partial" "fixtures/$name.jsonl"
+du -sh "bags/$name"
 wc -l "fixtures/$name.jsonl"
