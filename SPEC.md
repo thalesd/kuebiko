@@ -203,6 +203,8 @@ Requisitos:
 
 Gravações em `fixtures/`: `normal`, `battery`, `obstacle`, `config`, `config_and_obstacle`, `disconnect`, `duplicate_messages`. As quatro primeiras devem vir do simulador real; as demais podem ser derivadas delas.
 
+Cada gravação do simulador é feita também em rosbag2 (MCAP), na mesma execução, em `bags/`: laser, odometria, TF, costmaps, plano, comandos de velocidade, status das ações, logs e mudanças de parâmetros. Junto vai um `manifest.json` com a causa verdadeira, o instante em que foi provocada, as versões e a configuração usada. O produto não lê esses arquivos.
+
 ## 10. Critérios de aceite
 
 - [ ] `docker compose --profile fake up` sobe tudo, sem Gazebo, e mostra um incidente na tela.

@@ -14,7 +14,7 @@ and `message`, exactly as published. `status` and `config` come first because th
 | `duplicate_messages` | Derived from `battery` | Every message delivered twice |
 
 ```bash
-scripts/record obstacle                             # record again, from a fresh simulator (logs in logs/)
+scripts/record obstacle                             # record again, with its rosbag (see bags/); logs in logs/
 scripts/derive                                      # then rebuild the derived ones
 FIXTURE=battery docker compose --profile fake up    # play one
 ```
