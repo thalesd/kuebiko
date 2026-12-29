@@ -7,64 +7,55 @@ namespace Kuebiko.Api.Contract;
 
 public sealed class ContractException(string message, Exception? inner = null) : Exception(message, inner);
 
-/// <summary>Turns an MQTT message into a typed one, refusing whatever breaks the schemas in contract/schemas.</summary>
+/// <summary>A message as it came from MQTT, already checked against its schema.</summary>
+/// <param name="Channel">Last part of the topic.</param>
+public sealed record ContractMessage(
+    string Topic, string Channel, string RobotId, long HeaderId, DateTimeOffset Timestamp, JsonNode Body);
+
+/// <summary>Refuses whatever breaks the schemas in contract/schemas.</summary>
 public static class MessageParser
 {
-    private static readonly Dictionary<string, JsonSchema> Schemas =
-        new[] { "telemetry", "events", "config", "status" }.ToDictionary(channel => channel, LoadSchema);
-
-    public static RobotMessage Parse(string topic, ReadOnlySpan<byte> body)
+    private static readonly Dictionary<string, string> Prefixes = new()
     {
-        if (topic.Split('/') is not ["robots", var robotId, var channel] || !Schemas.TryGetValue(channel, out var schema))
+        ["connection"] = "vda5050/v3",
+        ["state"] = "vda5050/v3",
+        ["visualization"] = "vda5050/v3",
+        ["config"] = "kuebiko/v1",
+        ["sensors"] = "kuebiko/v1",
+    };
+
+    private static readonly Dictionary<string, JsonSchema> Schemas =
+        Prefixes.Keys.ToDictionary(channel => channel, LoadSchema);
+
+    /// <summary>What to subscribe to, for every robot.</summary>
+    public static IEnumerable<string> TopicFilters => Prefixes.Select(entry => $"{entry.Value}/+/+/{entry.Key}");
+
+    public static ContractMessage Parse(string topic, ReadOnlySpan<byte> body)
+    {
+        if (topic.Split('/') is not [var name, var version, var manufacturer, var robotId, var channel]
+            || !Prefixes.TryGetValue(channel, out var prefix) || $"{name}/{version}" != prefix)
             throw new ContractException($"unexpected topic {topic}");
         try
         {
             var message = JsonNode.Parse(body);
-            var result = schema.Evaluate(message, new EvaluationOptions { OutputFormat = OutputFormat.List });
+            var result = Schemas[channel].Evaluate(message, new EvaluationOptions { OutputFormat = OutputFormat.List });
             if (!result.IsValid)
                 throw new ContractException($"{topic}: {Describe(result)}");
-            var parsed = Read(channel, message!);
-            return parsed.RobotId == robotId
-                ? parsed
-                : throw new ContractException($"{topic}: message from {parsed.RobotId}");
+            if ((string)message!["manufacturer"]! != manufacturer || (string)message["serialNumber"]! != robotId)
+                throw new ContractException($"{topic}: message from {message["manufacturer"]}/{message["serialNumber"]}");
+            // The standard writes UTC as a Z at the end. Without it, the time would be read as local.
+            var time = (string)message["timestamp"]!;
+            if (!time.EndsWith('Z'))
+                throw new ContractException($"{topic}: timestamp {time} is not in UTC");
+            return new(topic, channel, robotId, (long)message["headerId"]!, DateTimeOffset.Parse(time, null), message);
         }
         // The schema accepts dates that do not exist, and JSON may repeat a property.
-        catch (Exception exception) when (exception is JsonException or FormatException or ArgumentException)
+        catch (Exception exception) when (exception is JsonException or FormatException or ArgumentException
+            or InvalidOperationException or OverflowException)
         {
             throw new ContractException($"{topic}: {exception.Message}", exception);
         }
     }
-
-    private static RobotMessage Read(string channel, JsonNode message)
-    {
-        var id = Guid.Parse((string)message["messageId"]!);
-        var robotId = (string)message["robotId"]!;
-        var timestamp = DateTimeOffset.Parse((string)message["timestamp"]!, null);
-        var payload = message["payload"]!;
-        return channel switch
-        {
-            "telemetry" => new TelemetryMessage(id, robotId, timestamp, new Telemetry(
-                new Pose((double)payload["pose"]!["x"]!, (double)payload["pose"]!["y"]!, (double)payload["pose"]!["yaw"]!),
-                (double)payload["odometer"]!, (double)payload["linearSpeed"]!, (double)payload["batteryPercent"]!,
-                (double)payload["nearObstacleRatio"]!,
-                payload["missionId"] is { } mission ? Guid.Parse((string)mission!) : null)),
-            "events" => new EventMessage(id, robotId, timestamp, EventType((string)message["type"]!),
-                Guid.Parse((string)payload["missionId"]!), (string?)payload["reason"]),
-            "config" => new ConfigMessage(id, robotId, timestamp, (string)payload["hash"]!,
-                payload["values"]!.ToJsonString()),
-            "status" => new StatusMessage(id, robotId, timestamp, (string)payload["status"]! == "online"),
-            _ => throw new InvalidOperationException(channel),
-        };
-    }
-
-    private static RobotEventType EventType(string type) => type switch
-    {
-        "mission_started" => RobotEventType.MissionStarted,
-        "mission_succeeded" => RobotEventType.MissionSucceeded,
-        "mission_aborted" => RobotEventType.MissionAborted,
-        "battery_depleted" => RobotEventType.BatteryDepleted,
-        _ => throw new InvalidOperationException(type),
-    };
 
     private static string Describe(EvaluationResults result) => string.Join("; ", result.Details
         .Where(detail => detail.Errors is not null)

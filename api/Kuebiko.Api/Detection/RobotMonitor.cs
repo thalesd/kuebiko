@@ -45,11 +45,14 @@ public static class RobotMonitor
         RobotSnapshot robot, RobotMessage message, DateTimeOffset receivedAt, DetectionOptions options)
     {
         // Time spent idle before the mission is not downtime.
-        var stoppedAt = new[] { robot.LastAdvanceAt, robot.MissionStartedAt }.Max() ?? message.Timestamp;
+        var (last, earlier) = robot.LastAdvanceAt is { } advance && !(advance < robot.MissionStartedAt)
+            ? (advance, robot.LastAdvanceEarlier)
+            : (robot.MissionStartedAt ?? message.Timestamp, robot.MissionStartedEarlier);
         var battery = Diagnosis.Battery(robot, message, options);
         return new(message.Id, robot.ActiveMissionId ?? robot.LastMissionId,
-            stoppedAt < message.Timestamp ? stoppedAt : message.Timestamp, receivedAt)
+            last < message.Timestamp ? last : message.Timestamp, receivedAt)
         {
+            StoppedEarlier = earlier,
             Evidence = message is EventMessage { Type: RobotEventType.MissionAborted }
                 ? Diagnosis.AtAbort(battery, robot, message.Timestamp, options)
                 : [.. battery],

@@ -78,9 +78,10 @@ public sealed class MqttWorker(
                 .WithSessionExpiryInterval(SessionExpirySeconds)
                 .WithKeepAlivePeriod(TimeSpan.FromSeconds(5))
                 .Build(), stopping);
-            await client.SubscribeAsync(new MqttClientSubscribeOptionsBuilder()
-                .WithTopicFilter("robots/+/+", MqttQualityOfServiceLevel.AtLeastOnce)
-                .Build(), stopping);
+            var subscription = new MqttClientSubscribeOptionsBuilder();
+            foreach (var filter in MessageParser.TopicFilters)
+                subscription.WithTopicFilter(filter, MqttQualityOfServiceLevel.AtLeastOnce);
+            await client.SubscribeAsync(subscription.Build(), stopping);
             _subscribed = client.IsConnected;
             logger.LogInformation("Listening to the broker at {Host}:{Port}", options.Value.Host, options.Value.Port);
         }

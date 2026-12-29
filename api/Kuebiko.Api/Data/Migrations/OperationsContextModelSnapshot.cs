@@ -139,6 +139,10 @@ namespace Kuebiko.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("stopped_at");
 
+                    b.Property<bool>("StoppedEarlier")
+                        .HasColumnType("boolean")
+                        .HasColumnName("stopped_earlier");
+
                     b.HasKey("Id");
 
                     b.HasIndex("RobotId", "StoppedAt");
@@ -193,9 +197,21 @@ namespace Kuebiko.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("message_id");
 
+                    b.Property<long?>("HeaderId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("header_id");
+
                     b.Property<DateTimeOffset>("ReceivedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("received_at");
+
+                    b.Property<DateTimeOffset?>("Timestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("timestamp");
+
+                    b.Property<string>("Topic")
+                        .HasColumnType("text")
+                        .HasColumnName("topic");
 
                     b.HasKey("MessageId");
 
@@ -248,6 +264,10 @@ namespace Kuebiko.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("id");
 
+                    b.Property<string>("Adapter")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("adapter");
+
                     b.Property<string>("Snapshot")
                         .IsRequired()
                         .HasColumnType("jsonb")
@@ -277,7 +297,7 @@ namespace Kuebiko.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("mission_id");
 
-                    b.Property<double>("NearObstacleRatio")
+                    b.Property<double?>("NearObstacleRatio")
                         .HasColumnType("double precision")
                         .HasColumnName("near_obstacle_ratio");
 

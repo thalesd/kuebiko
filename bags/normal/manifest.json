@@ -15,9 +15,9 @@
     }
   ],
   "versions": {
-    "gitCommit": "6b48157d110bf4cc03652202a15bdca430f67e56",
-    "gitDirty": false,
-    "simImage": "sha256:8b0a19434b31fc13601ed4a70ad64efaf60a6abcaaaf131432f21aea86ed1568",
+    "gitCommit": "70f52866a51d761c0ff8dc031897fef9f2952911",
+    "gitDirty": true,
+    "simImage": "sha256:a96cae7321bae7f9883a1abb842e90b800d45f16bbd9c5de7b52ed40f06fa218",
     "rosDistro": "jazzy",
     "packages": {
       "ros-jazzy-gz-sim-vendor": "0.0.13-1noble.20261031.125555",

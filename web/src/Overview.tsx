@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { Incident, IncidentPage, Robot } from './api';
-import { causeNames } from './format';
+import { causeNames, offlineNames } from './format';
 import type { LiveEvent } from './live';
 import { Link, navigate, useLocation } from './router';
 import { Badge, RequestFailure, Time, TimeSince, TimeStopped } from './ui';
@@ -58,13 +58,14 @@ function RobotCard({ robot }: { robot: Robot }) {
     <li className="panel robot">
       <div className="robot-title">
         <h3>{robot.id}</h3>
-        <Badge kind={robot.state} />
+        <Badge kind={robot.state} label={robot.offlineReason ? offlineNames[robot.offlineReason] : undefined} />
       </div>
       {openIncident && (
         <div className="stop">
           <div>
             <span className="label">Time stopped</span>
             <strong className="figure">
+              {openIncident.stoppedEarlier && 'At least '}
               <TimeSince at={openIncident.stoppedAt} />
             </strong>
           </div>
@@ -159,6 +160,7 @@ function IncidentTable({ items }: { items: Incident[] }) {
             </td>
             <td role="cell">
               <Time at={incident.stoppedAt} />
+              {incident.stoppedEarlier && ' or before'}
             </td>
             <td role="cell">
               <TimeStopped incident={incident} />

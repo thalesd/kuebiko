@@ -8,24 +8,25 @@ using Microsoft.EntityFrameworkCore;
 namespace Kuebiko.Api;
 
 public sealed record RobotSummary(
-    string Id, RobotState State, double? BatteryPercent, Guid? MissionId, DateTimeOffset? LastSeenAt,
+    string Id, RobotState State, OfflineReason? OfflineReason, double? BatteryPercent, Guid? MissionId, DateTimeOffset? LastSeenAt,
     OpenIncident? OpenIncident);
 
-public sealed record OpenIncident(Guid Id, Cause Cause, DateTimeOffset StoppedAt);
+public sealed record OpenIncident(Guid Id, Cause Cause, DateTimeOffset StoppedAt, bool StoppedEarlier);
 
 public sealed record RobotDetail(
-    string Id, RobotState State, double? BatteryPercent, Guid? MissionId, DateTimeOffset? LastSeenAt,
+    string Id, RobotState State, OfflineReason? OfflineReason, double? BatteryPercent, Guid? MissionId, DateTimeOffset? LastSeenAt,
     Pose? Pose, double? Odometer, double? LinearSpeed, double? NearObstacleRatio, RobotConfiguration? Configuration);
 
 public sealed record RobotConfiguration(string Hash, DateTimeOffset Timestamp, JsonElement Values);
 
+/// <param name="StoppedEarlier">It stopped at <paramref name="StoppedAt"/> or before: nobody was listening then.</param>
 public sealed record IncidentSummary(
-    Guid Id, string RobotId, Guid? MissionId, Cause Cause, DateTimeOffset StoppedAt, DateTimeOffset OpenedAt,
-    DateTimeOffset? ResolvedAt, double? DowntimeSeconds)
+    Guid Id, string RobotId, Guid? MissionId, Cause Cause, DateTimeOffset StoppedAt, bool StoppedEarlier,
+    DateTimeOffset OpenedAt, DateTimeOffset? ResolvedAt, double? DowntimeSeconds)
 {
     public static IncidentSummary From(string robotId, Incident incident) => new(
-        incident.Id, robotId, incident.MissionId, incident.Cause, incident.StoppedAt, incident.OpenedAt,
-        incident.ResolvedAt, incident.Downtime?.TotalSeconds);
+        incident.Id, robotId, incident.MissionId, incident.Cause, incident.StoppedAt, incident.StoppedEarlier,
+        incident.OpenedAt, incident.ResolvedAt, incident.Downtime?.TotalSeconds);
 }
 
 public sealed record IncidentPage(IReadOnlyList<IncidentSummary> Items, int Page, int PageSize, int Total);
@@ -33,14 +34,20 @@ public sealed record IncidentPage(IReadOnlyList<IncidentSummary> Items, int Page
 /// <param name="Candidates">Every cause with evidence. More than one makes the probable cause unknown.</param>
 public sealed record IncidentDetail(
     Guid Id, string RobotId, Cause Cause, IReadOnlyList<Cause> Candidates, int RuleVersion, DateTimeOffset StoppedAt,
-    DateTimeOffset OpenedAt, DateTimeOffset? ResolvedAt, double? DowntimeSeconds, IncidentMission? Mission,
-    IReadOnlyList<Evidence> Evidence, IReadOnlyList<TelemetryPoint> Telemetry);
+    bool StoppedEarlier, DateTimeOffset OpenedAt, DateTimeOffset? ResolvedAt, double? DowntimeSeconds, IncidentMission? Mission,
+    IReadOnlyList<EvidenceDetail> Evidence, IReadOnlyList<TelemetryPoint> Telemetry);
+
+/// <param name="Source">The MQTT message that shows it. Null if it came with contract v1.</param>
+public sealed record EvidenceDetail(
+    Cause Cause, string Description, string Value, DateTimeOffset At, EvidenceSource? Source);
+
+public sealed record EvidenceSource(string Topic, long HeaderId, DateTimeOffset Timestamp);
 
 public sealed record IncidentMission(
     Guid Id, MissionStatus Status, string? Reason, DateTimeOffset? StartedAt, DateTimeOffset? EndedAt);
 
 public sealed record TelemetryPoint(
-    DateTimeOffset At, double Odometer, double LinearSpeed, double BatteryPercent, double NearObstacleRatio);
+    DateTimeOffset At, double Odometer, double LinearSpeed, double BatteryPercent, double? NearObstacleRatio);
 
 public sealed record Health(string Api, string Database, string Broker);
 
@@ -63,8 +70,8 @@ public static class Endpoints
                 .OrderByDescending(row => row.ReceivedAt).FirstOrDefaultAsync(cancellation);
             var telemetry = robot.Telemetry;
             return Results.Ok(new RobotDetail(
-                robot.Id, registry.StateOf(robot), telemetry?.BatteryPercent, robot.ActiveMissionId, robot.LastSeenAt,
-                telemetry?.Pose, telemetry?.Odometer, telemetry?.LinearSpeed, telemetry?.NearObstacleRatio,
+                robot.Id, registry.StateOf(robot), registry.OfflineReasonOf(robot), telemetry?.BatteryPercent, robot.ActiveMissionId,
+                robot.LastSeenAt, telemetry?.Pose, telemetry?.Odometer, telemetry?.LinearSpeed, telemetry?.NearObstacleRatio,
                 config is null ? null : new(config.Hash, config.Timestamp, JsonElement.Parse(config.Values))));
         });
 
@@ -82,7 +89,7 @@ public static class Endpoints
             var rows = await incidents.OrderByDescending(row => row.StoppedAt).ThenBy(row => row.Id)
                 .Skip((number - 1) * size).Take(size).ToListAsync(cancellation);
             return Results.Ok(new IncidentPage([.. rows.Select(row => new IncidentSummary(row.Id, row.RobotId, row.MissionId,
-                row.Cause, row.StoppedAt, row.OpenedAt, row.ResolvedAt, Downtime(row)))], number, size, total));
+                row.Cause, row.StoppedAt, row.StoppedEarlier, row.OpenedAt, row.ResolvedAt, Downtime(row)))], number, size, total));
         });
 
         routes.MapGet("/api/incidents/{id:guid}", async (
@@ -101,11 +108,16 @@ public static class Endpoints
                 .Select(sample => new TelemetryPoint(sample.Timestamp, sample.Odometer, sample.LinearSpeed,
                     sample.BatteryPercent, sample.NearObstacleRatio))
                 .ToListAsync(cancellation);
-            var evidence = row.Evidence.OrderBy(item => item.Id).Select(item =>
-                new Evidence(item.Cause, item.Description, item.Value, item.Timestamp, item.MessageId)).ToList();
+            var ids = row.Evidence.Select(item => item.MessageId).ToList();
+            var sources = await database.ProcessedMessages.AsNoTracking()
+                .Where(message => ids.Contains(message.MessageId) && message.Topic != null)
+                .ToDictionaryAsync(message => message.MessageId, message => new EvidenceSource(
+                    message.Topic!, message.HeaderId!.Value, message.Timestamp!.Value), cancellation);
+            var evidence = row.Evidence.OrderBy(item => item.Id).Select(item => new EvidenceDetail(
+                item.Cause, item.Description, item.Value, item.Timestamp, sources.GetValueOrDefault(item.MessageId))).ToList();
             return Results.Ok(new IncidentDetail(row.Id, row.RobotId, row.Cause,
                 [.. evidence.Select(item => item.Cause).Distinct()], row.RuleVersion,
-                row.StoppedAt, row.OpenedAt, row.ResolvedAt, Downtime(row),
+                row.StoppedAt, row.StoppedEarlier, row.OpenedAt, row.ResolvedAt, Downtime(row),
                 mission is null ? null : new(mission.Id, mission.Status, mission.Reason, mission.StartedAt, mission.EndedAt),
                 evidence, telemetry));
         });

@@ -1,13 +1,21 @@
 using System.Text;
 using System.Text.Json.Nodes;
+using Kuebiko.Api.Contract;
 
 namespace Kuebiko.Api.Tests;
 
 public sealed record Recorded(int OffsetMs, string Channel, JsonObject Message)
 {
-    public string Type => (string)Message["type"]!;
-    public string Topic => $"robots/{(string)Message["robotId"]!}/{Channel}";
+    public string Topic =>
+        $"{(Channel is "config" or "sensors" ? "kuebiko/v1" : "vda5050/v3")}/ROBOTIS/{(string)Message["serialNumber"]!}/{Channel}";
     public byte[] Body => Encoding.UTF8.GetBytes(Message.ToJsonString());
+    public string OrderId => (string?)Message["orderId"] ?? "";
+    public long HeaderId => (long)Message["headerId"]!;
+
+    /// <summary>What a state says about its order; null in the other messages and before any order.</summary>
+    public string? Phase => OrderId == "" ? null
+        : Message["errors"]!.AsArray() is { Count: > 0 } errors ? (string)errors[0]!["errorType"]!
+        : Message["nodeStates"]!.AsArray().Count > 0 ? "active" : (string)Message["lastNodeId"]!;
 }
 
 public static class Fixture
@@ -20,22 +28,47 @@ public static class Fixture
             .Select(record => new Recorded(
                 (int)record["offsetMs"]!, (string)record["channel"]!, (JsonObject)record["message"]!.DeepClone()))];
 
-    /// <summary>The recording as another robot, with new ids, so that tests can share a database.</summary>
+    /// <summary>The recording as another robot, with new missions, so that tests can share a database.</summary>
     public static List<Recorded> LoadAs(string name, string robotId)
     {
-        var ids = new Dictionary<string, string>();
-        string Renew(JsonNode id) =>
-            ids.TryGetValue((string)id!, out var known) ? known : ids[(string)id!] = Guid.NewGuid().ToString();
-
+        var missions = new Dictionary<string, string> { [""] = "" };
         var records = Load(name);
         foreach (var message in records.Select(record => record.Message))
         {
-            message["robotId"] = robotId;
-            message["messageId"] = Renew(message["messageId"]!);
-            if (message["payload"]!["missionId"] is { } mission)
-                message["payload"]!["missionId"] = Renew(mission);
+            message["serialNumber"] = robotId;
+            if ((string?)message["orderId"] is not { } order)
+                continue;
+            if (!missions.TryGetValue(order, out var renewed))
+                missions[order] = renewed = Guid.NewGuid().ToString();
+            message["orderId"] = renewed;
         }
         return records;
+    }
+
+    /// <summary>The state messages where a mission begins or ends.</summary>
+    public static List<Recorded> Transitions(this List<Recorded> records)
+    {
+        var result = new List<Recorded>();
+        (string, string?) last = ("", null);
+        foreach (var record in records.Where(record => record.Channel == "state"))
+        {
+            if (record.Phase is not null && (record.OrderId, record.Phase) != last)
+                result.Add(record);
+            last = (record.OrderId, record.Phase);
+        }
+        return result;
+    }
+
+    /// <summary>What the API understands of a recording.</summary>
+    public static IEnumerable<(Recorded Record, Translation Translation)> Translate(this IEnumerable<Recorded> records)
+    {
+        var state = new AdapterState();
+        foreach (var record in records)
+        {
+            var translation = Adapter.Translate(state, MessageParser.Parse(record.Topic, record.Body));
+            state = translation.State;
+            yield return (record, translation);
+        }
     }
 
     private static string Folder()

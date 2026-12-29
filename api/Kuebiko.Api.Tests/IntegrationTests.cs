@@ -1,9 +1,11 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Kuebiko.Api.Contract;
 using Kuebiko.Api.Data;
 using Kuebiko.Api.Detection;
 using Microsoft.AspNetCore.Hosting;
@@ -45,7 +47,7 @@ public sealed class IntegrationTests : IAsyncLifetime
     {
         await using var api = await StartApiAsync();
         var records = Fixture.LoadAs("normal", _robotId);
-        var transitions = records.FindAll(record => record.Channel == "events");
+        var transitions = records.Transitions();
         var from = 0;
         var expected = RobotState.Idle;
         foreach (var transition in transitions)
@@ -59,8 +61,7 @@ public sealed class IntegrationTests : IAsyncLifetime
         await PublishAsync(records[from..]);
         await WaitForStateAsync(api, RobotState.Idle);
 
-        var telemetry = records.FindAll(record => record.Channel == "telemetry");
-        await WaitForAsync(api, database => database.Telemetry.CountAsync(row => row.RobotId == _robotId), telemetry.Count);
+        await WaitForAsync(api, database => database.Telemetry.CountAsync(row => row.RobotId == _robotId), Count<TelemetryMessage>(records));
         await using var database = OpenDatabase(api);
         var missions = await database.Missions.Where(row => row.RobotId == _robotId).ToListAsync(Cancellation);
         Assert.Equal(2, missions.Count);
@@ -73,9 +74,10 @@ public sealed class IntegrationTests : IAsyncLifetime
         Assert.Equal(4, await database.RobotEvents.CountAsync(row => row.RobotId == _robotId, Cancellation));
 
         var robot = await api.CreateClient().GetFromJsonAsync<RobotDetail>($"/api/robots/{_robotId}", Json, Cancellation);
-        var last = telemetry[^1].Message["payload"]!;
-        Assert.Equal((double)last["odometer"]!, robot!.Odometer);
-        Assert.Equal((double)last["batteryPercent"]!, robot.BatteryPercent);
+        Assert.Equal((double)records.Last(record => record.Channel == "sensors").Message["odometer"]!, robot!.Odometer);
+        Assert.Equal((double)records.Last(record => record.Channel == "state").Message["powerSupply"]!["stateOfCharge"]!,
+            robot.BatteryPercent);
+        Assert.Null(robot.OfflineReason);
         Assert.Equal(0.22, robot.Configuration!.Values.GetProperty("local_costmap.robot_radius").GetDouble());
     }
 
@@ -89,11 +91,11 @@ public sealed class IntegrationTests : IAsyncLifetime
         await WaitForStateAsync(api, RobotState.Offline);
 
         await using var database = OpenDatabase(api);
-        int Unique(string channel) => records.Where(record => record.Channel == channel)
-            .DistinctBy(record => (string)record.Message["messageId"]!).Count();
-        Assert.Equal(Unique("telemetry"), await database.Telemetry.CountAsync(row => row.RobotId == _robotId, Cancellation));
-        Assert.Equal(Unique("events"), await database.RobotEvents.CountAsync(row => row.RobotId == _robotId, Cancellation));
-        Assert.Equal(Unique("config"), await database.ConfigSnapshots.CountAsync(row => row.RobotId == _robotId, Cancellation));
+        Assert.Equal(OfflineReason.ConnectionLost,
+            (await api.CreateClient().GetFromJsonAsync<RobotDetail>($"/api/robots/{_robotId}", Json, Cancellation))!.OfflineReason);
+        Assert.Equal(Count<TelemetryMessage>(records), await database.Telemetry.CountAsync(row => row.RobotId == _robotId, Cancellation));
+        Assert.Equal(Count<EventMessage>(records), await database.RobotEvents.CountAsync(row => row.RobotId == _robotId, Cancellation));
+        Assert.Equal(Count<ConfigMessage>(records), await database.ConfigSnapshots.CountAsync(row => row.RobotId == _robotId, Cancellation));
         Assert.Equal(
             [MissionStatus.Succeeded, MissionStatus.BatteryDepleted, MissionStatus.Succeeded],
             await database.Missions.Where(row => row.RobotId == _robotId).OrderBy(row => row.StartedAt)
@@ -102,11 +104,11 @@ public sealed class IntegrationTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Restart_keeps_the_state_and_receives_the_events_of_the_meantime()
+    public async Task Restart_keeps_the_state_and_learns_what_happened_in_the_meantime()
     {
         var records = Fixture.LoadAs("obstacle", _robotId);
-        var aborted = records.FindIndex(record => record.Type == "mission_aborted");
-        var restarted = records.FindIndex(aborted, record => record.Type == "mission_started");
+        var aborted = records.IndexOf(records.Transitions()[3]);
+        var restarted = records.IndexOf(records.Transitions()[4]);
         var before = RobotSamples(records[..aborted]);
         await using (var api = await StartApiAsync())
         {
@@ -122,9 +124,12 @@ public sealed class IntegrationTests : IAsyncLifetime
             var robot = api.Services.GetRequiredService<Ingestion.RobotRegistry>().Find(_robotId)!;
             Assert.Equal(before, robot.Samples);
         }
-        await PublishAsync([records[restarted]]); // Nobody is listening now.
+        await PublishAsync([records[restarted]]); // Nobody is listening now, and the broker does not keep it.
         await using (var api = await StartApiAsync())
+        {
+            await PublishAsync(records[(restarted + 1)..NextTelemetry(records, records.FindIndex(restarted + 1, IsState))]);
             await WaitForStateAsync(api, RobotState.Navigating);
+        }
     }
 
     [Theory]
@@ -135,17 +140,18 @@ public sealed class IntegrationTests : IAsyncLifetime
     public async Task Fault_is_diagnosed_across_restarts_and_resolved(string fixture, string cause, string candidates)
     {
         var records = Fixture.LoadAs(fixture, _robotId);
-        var failed = records.FindIndex(record => record.Type is "mission_aborted" or "battery_depleted");
+        var failed = records.IndexOf(records.Transitions()[3]);
         Guid id;
         await using (var api = await StartApiAsync())
         {
             await PublishAsync(records[..failed]);
             await WaitForAsync(api, database => database.Telemetry.CountAsync(row => row.RobotId == _robotId),
-                records[..failed].Count(record => record.Channel == "telemetry"));
+                Count<TelemetryMessage>(records[..failed]));
         }
-        await PublishAsync([records[failed]]); // Nobody is listening now.
+        await PublishAsync([records[failed]]); // Nobody is listening now, and the broker does not keep it.
         await using (var api = await StartApiAsync())
         {
+            await PublishAsync([records[failed]]); // The error is still there in the next state.
             await WaitForAsync(api, database => database.RobotEvents.CountAsync(row => row.RobotId == _robotId), 4);
             var open = await GetAsync($"/api/incidents?robotId={_robotId}&status=open", api);
             Assert.Equal(1, open.GetProperty("total").GetInt32());
@@ -163,12 +169,12 @@ public sealed class IntegrationTests : IAsyncLifetime
             Assert.Equal(cause, incident.GetProperty("cause").GetString());
             Assert.Equal(candidates, string.Join(',', incident.GetProperty("candidates").EnumerateArray()));
             Assert.InRange(incident.GetProperty("downtimeSeconds").GetDouble(), 1, 90);
-            Assert.Equal(records[failed].Message["payload"]!["missionId"]!.ToString(),
-                incident.GetProperty("mission").GetProperty("id").GetString());
+            Assert.Equal(records[failed].OrderId, incident.GetProperty("mission").GetProperty("id").GetString());
+            Assert.False(incident.GetProperty("stoppedEarlier").GetBoolean());
 
-            var ids = records.Select(record => (string)record.Message["messageId"]!).ToHashSet();
-            Assert.All(incident.GetProperty("evidence").EnumerateArray(),
-                evidence => Assert.Contains(evidence.GetProperty("messageId").GetString()!, ids));
+            var sources = records.Select(record => (record.Topic, record.HeaderId)).ToHashSet();
+            Assert.All(incident.GetProperty("evidence").EnumerateArray().Select(evidence => evidence.GetProperty("source")),
+                source => Assert.Contains((source.GetProperty("topic").GetString()!, source.GetProperty("headerId").GetInt64()), sources));
             var stoppedAt = incident.GetProperty("stoppedAt").GetDateTimeOffset();
             var times = incident.GetProperty("telemetry").EnumerateArray()
                 .Select(point => point.GetProperty("at").GetDateTimeOffset()).ToList();
@@ -176,6 +182,45 @@ public sealed class IntegrationTests : IAsyncLifetime
             Assert.Contains(times, at => at > stoppedAt);
             Assert.All(times, at => Assert.InRange(at, stoppedAt.AddSeconds(-60), stoppedAt.AddSeconds(60)));
         }
+    }
+
+    [Theory]
+    [InlineData("battery", "battery_depleted")]
+    [InlineData("obstacle", "obstacle")]
+    [InlineData("config", "configuration")]
+    public async Task Fault_while_nobody_listens_is_found_afterwards(string fixture, string cause)
+    {
+        long lost = 0;
+        using var listener = new MeterListener();
+        listener.InstrumentPublished = (instrument, self) =>
+        {
+            if (instrument.Name == "kuebiko.messages.lost")
+                self.EnableMeasurementEvents(instrument);
+        };
+        listener.SetMeasurementEventCallback<long>((_, value, _, _) => Interlocked.Add(ref lost, value));
+        listener.Start();
+
+        var records = Fixture.LoadAs(fixture, _robotId);
+        var (started, failed) = (records.IndexOf(records.Transitions()[2]), records.IndexOf(records.Transitions()[3]));
+        await using (var api = await StartApiAsync())
+        {
+            await PublishAsync(records[..started]);
+            await WaitForAsync(api, database => database.Telemetry.CountAsync(row => row.RobotId == _robotId),
+                Count<TelemetryMessage>(records[..started]));
+        }
+        Assert.Equal(0, lost);
+        await PublishAsync(records[started..failed]); // Nobody is listening: only the configuration is kept.
+        await using (var api = await StartApiAsync())
+        {
+            await PublishAsync(records[failed..NextTelemetry(records, failed)]);
+            await WaitForAsync(api, database => database.Incidents.CountAsync(row => row.RobotId == _robotId), 1);
+            var open = (await GetAsync($"/api/incidents?robotId={_robotId}&status=open", api)).GetProperty("items")[0];
+            Assert.Equal(cause, open.GetProperty("cause").GetString());
+            Assert.True(open.GetProperty("stoppedEarlier").GetBoolean());
+            var mission = (await GetAsync($"/api/incidents/{open.GetProperty("id").GetGuid()}", api)).GetProperty("mission");
+            Assert.Equal(records[failed].OrderId, mission.GetProperty("id").GetString());
+        }
+        Assert.True(lost > 0);
     }
 
     [Fact]
@@ -222,14 +267,14 @@ public sealed class IntegrationTests : IAsyncLifetime
     public async Task Invalid_message_does_not_block_the_next_ones()
     {
         await using var api = await StartApiAsync();
-        await _robot.PublishStringAsync($"robots/{_robotId}/events", "not json", MqttQualityOfServiceLevel.AtLeastOnce,
+        await _robot.PublishStringAsync($"vda5050/v3/ROBOTIS/{_robotId}/state", "not json", MqttQualityOfServiceLevel.AtLeastOnce,
             cancellationToken: Cancellation);
         // Valid for the contract, but PostgreSQL does not store this character.
         var records = Fixture.LoadAs("obstacle", _robotId);
-        var aborted = records.First(record => record.Type == "mission_aborted");
-        aborted.Message["payload"]!["reason"] = "\0";
+        var aborted = Fixture.LoadAs("obstacle", _robotId).Transitions()[3];
+        aborted.Message["errors"]![0]!["errorDescription"] = "\0";
         await PublishAsync([aborted]);
-        await PublishAsync(records[..3]);
+        await PublishAsync(records[..NextTelemetry(records, records.FindIndex(IsState))]);
         await WaitForStateAsync(api, RobotState.Idle);
     }
 
@@ -247,11 +292,20 @@ public sealed class IntegrationTests : IAsyncLifetime
     {
         var options = new DetectionOptions();
         var robot = new RobotSnapshot("");
-        foreach (var record in records)
-            robot = RobotTracker.Apply(robot, Contract.MessageParser.Parse(record.Topic, record.Body),
-                DateTimeOffset.UnixEpoch, options).Robot;
+        foreach (var message in records.Translate().SelectMany(item => item.Translation.Messages))
+            robot = RobotTracker.Apply(robot, message, DateTimeOffset.UnixEpoch, options).Robot;
         return [.. robot.Samples];
     }
+
+    private static int Count<T>(List<Recorded> records) =>
+        records.Translate().Sum(item => item.Translation.Messages.OfType<T>().Count());
+
+    private static bool IsState(Recorded record) => record.Channel == "state";
+
+    /// <summary>Where to cut the recording so that the state in this place is followed by one telemetry.</summary>
+    private static int NextTelemetry(List<Recorded> records, int state) =>
+        records.FindIndex(state, record => record.Channel == "visualization"
+            && (long)record.Message["referenceStateHeaderId"]! >= records[state].HeaderId) + 1;
 
     private static Task<JsonElement> GetAsync(string path, WebApplicationFactory<Program> api) =>
         api.CreateClient().GetFromJsonAsync<JsonElement>(path, Cancellation);
@@ -273,9 +327,9 @@ public sealed class IntegrationTests : IAsyncLifetime
             await _robot.PublishAsync(new MqttApplicationMessageBuilder()
                 .WithTopic(record.Topic)
                 .WithPayload(record.Body)
-                .WithQualityOfServiceLevel(record.Channel == "telemetry"
-                    ? MqttQualityOfServiceLevel.AtMostOnce : MqttQualityOfServiceLevel.AtLeastOnce)
-                .WithRetainFlag(record.Channel is "status" or "config")
+                .WithQualityOfServiceLevel(record.Channel is "connection" or "config"
+                    ? MqttQualityOfServiceLevel.AtLeastOnce : MqttQualityOfServiceLevel.AtMostOnce)
+                .WithRetainFlag(record.Channel is "connection" or "config")
                 .Build(), Cancellation);
     }
 

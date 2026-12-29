@@ -7,7 +7,7 @@ const page = (items: Incident[], total = items.length, number = 1) => ({ items, 
 const stopped: Robot = {
   ...robot,
   state: 'Stopped',
-  openIncident: { id: incident.id, cause: 'obstacle', stoppedAt },
+  openIncident: { id: incident.id, cause: 'obstacle', stoppedAt, stoppedEarlier: false },
 };
 
 function serve(robots: Robot[], incidents: Incident[] = [], total?: number) {
@@ -26,6 +26,31 @@ test('shows a stopped robot, for how long and the probable cause', async () => {
   within(card).getByText(/^1 min 0\d s$/);
   await act(() => vi.advanceTimersByTimeAsync(60_000));
   within(card).getByText(/^2 min 0\d s$/);
+});
+
+test('tells a robot turned off from one whose connection fell', async () => {
+  serve([
+    { ...robot, state: 'Offline', offlineReason: 'TurnedOff' },
+    { ...robot, id: 'tb3-02', state: 'Offline', offlineReason: 'ConnectionLost' },
+    { ...robot, id: 'tb3-03', state: 'Offline', offlineReason: 'Silent' },
+  ]);
+  open('/', fakeLive().live);
+  const badge = async (name: string) =>
+    (await screen.findByRole('heading', { name })).closest('li')!.querySelector('.badge')!.textContent;
+  expect([await badge('tb3-01'), await badge('tb3-02'), await badge('tb3-03')]).toEqual([
+    'Turned off',
+    'Connection lost',
+    'Not responding',
+  ]);
+});
+
+test('does not give an exact time to a stop that nobody saw', async () => {
+  const unseen = { ...incident, stoppedEarlier: true, resolvedAt: secondsAfter(90), downtimeSeconds: 90 };
+  serve([], [unseen]);
+  open('/', fakeLive().live);
+  const row = (await screen.findByRole('link', { name: 'Unknown' })).closest('tr')!;
+  expect(row.textContent).toContain('or before');
+  expect(row.textContent).toContain('At least 1 min 30 s');
 });
 
 test('follows live events without reloading', async () => {

@@ -7,6 +7,8 @@ namespace Kuebiko.Api.Detection;
 
 public enum RobotState { Offline, Idle, Navigating, Stopped }
 
+public enum OfflineReason { TurnedOff, ConnectionLost, Silent }
+
 public enum MissionStatus { Active, Succeeded, Aborted, BatteryDepleted, Canceled }
 
 public sealed class DetectionOptions
@@ -17,6 +19,9 @@ public sealed class DetectionOptions
     public double ResumeDistanceMeters { get; set; } = 0.5;
     public double DepletedBatteryPercent { get; set; } = 5;
     public double ObstacleRatio { get; set; } = 0.8;
+
+    /// <summary>Between two telemetries. After a longer silence, when the robot moved is not known exactly.</summary>
+    public TimeSpan ObservationGap { get; set; } = TimeSpan.FromSeconds(3);
 }
 
 public sealed record OdometerSample(DateTimeOffset At, double Meters);
@@ -31,6 +36,9 @@ public sealed record RobotSnapshot(string Id)
     /// <summary>Last status announced: false after "offline", which is usually the Last Will.</summary>
     public bool Connected { get; init; }
 
+    /// <summary>It is offline on purpose.</summary>
+    public bool TurnedOff { get; init; }
+
     /// <summary>When the last telemetry or "online" was received, by the clock of the API.</summary>
     public DateTimeOffset? LastSeenAt { get; init; }
 
@@ -38,6 +46,9 @@ public sealed record RobotSnapshot(string Id)
 
     /// <summary>Of the active mission or, without one, of the last.</summary>
     public DateTimeOffset? MissionStartedAt { get; init; }
+
+    /// <summary>The mission was already running when it was first heard of, so it started before that time.</summary>
+    public bool MissionStartedEarlier { get; init; }
 
     public Guid? LastMissionId { get; init; }
 
@@ -51,6 +62,9 @@ public sealed record RobotSnapshot(string Id)
 
     /// <summary>When the odometer last went up, by the clock of the robot.</summary>
     public DateTimeOffset? LastAdvanceAt { get; init; }
+
+    /// <summary>It advanced during a silence, so the last movement may have been before that time.</summary>
+    public bool LastAdvanceEarlier { get; init; }
 
     /// <summary>The stopped window, preceded by the last sample before it. Times are from the robot.</summary>
     public ImmutableArray<OdometerSample> Samples { get; init; } = [];

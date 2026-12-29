@@ -14,13 +14,13 @@ const shapes: Record<string, ReactNode> = {
   Resolved: <path d="M3 8.5L6.5 12 13 4.5" />,
 };
 
-export function Badge({ kind }: { kind: RobotState | 'Open' | 'Resolved' }) {
+export function Badge({ kind, label = kind }: { kind: RobotState | 'Open' | 'Resolved'; label?: string }) {
   return (
     <span className={`badge ${kind.toLowerCase()}`}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         {shapes[kind]}
       </svg>
-      {kind}
+      {label}
     </span>
   );
 }
@@ -37,11 +37,22 @@ export function TimeSince({ at }: { at: string }) {
   return <span className="number">{formatDuration(useSecondsSince(at))}</span>;
 }
 
-export function TimeStopped({ incident }: { incident: { stoppedAt: string; downtimeSeconds: number | null } }) {
-  return incident.downtimeSeconds === null ? (
-    <TimeSince at={incident.stoppedAt} />
-  ) : (
-    <span className="number">{formatDuration(incident.downtimeSeconds)}</span>
+interface Stop {
+  stoppedAt: string;
+  stoppedEarlier: boolean;
+  downtimeSeconds: number | null;
+}
+
+export function TimeStopped({ incident }: { incident: Stop }) {
+  return (
+    <>
+      {incident.stoppedEarlier && 'At least '}
+      {incident.downtimeSeconds === null ? (
+        <TimeSince at={incident.stoppedAt} />
+      ) : (
+        <span className="number">{formatDuration(incident.downtimeSeconds)}</span>
+      )}
+    </>
   );
 }
 

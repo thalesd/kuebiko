@@ -1,27 +1,87 @@
 import math
 import unittest
 
-from logic import (Battery, InputLost, Inputs, MissionTracker, Odometer, abort_reason, config_payload,
-                   near_obstacle_ratio)
+from logic import (Battery, InputLost, Inputs, Laser, MissionTracker, Odometer, Order, abort_reason, config_payload,
+                   heading)
 
 ACCEPTED, EXECUTING, CANCELING, SUCCEEDED, CANCELED, ABORTED = 1, 2, 3, 4, 5, 6
 
 
-class NearObstacleRatioTest(unittest.TestCase):
-    def ratio(self, *ranges):
-        return near_obstacle_ratio(ranges, range_min=0.1, near=1.0)
+class LaserTest(unittest.TestCase):
+    def setUp(self):
+        self.laser = Laser(near=1.0, too_close_margin=0.2)
+
+    def update(self, *ranges):
+        summary = self.laser.update(ranges, range_min=0.1, range_max=20.0)
+        self.assertEqual(len(ranges), summary["totalBeams"])
+        return summary["validBeams"], summary["tooCloseBeams"], summary["nearObstacleRatio"]
 
     def test_counts_readings_below_the_limit(self):
-        self.assertEqual(0.25, self.ratio(0.5, 1.0, 1.5, 3.0))
+        self.assertEqual((4, 0, 0.25), self.update(0.5, 1.0, 1.5, 3.0))
 
-    def test_infinity_is_a_valid_far_reading(self):
-        self.assertEqual(0.5, self.ratio(0.5, math.inf))
+    def test_a_beam_without_reading_or_history_counts_for_nothing(self):
+        self.assertEqual((1, 0, 1.0), self.update(0.5, math.inf))
+        self.assertEqual((1, 0, 0.0), self.update(3.0, math.nan))
 
-    def test_ignores_invalid_readings(self):
-        self.assertEqual(1.0, self.ratio(0.5, math.nan, 0.01, -math.inf))
+    def test_no_reading_at_all_is_not_zero(self):
+        self.assertEqual((0, 0, None), self.update(math.nan, 0.01, -math.inf))
 
-    def test_no_valid_reading(self):
-        self.assertEqual(0.0, self.ratio(math.nan))
+    def test_a_robot_against_the_wall_is_near_an_obstacle(self):
+        self.update(0.25, 3.0)
+        for nothing in (math.inf, -math.inf, math.nan, 0.01):
+            with self.subTest(nothing):
+                self.assertEqual((1, 1, 0.5), self.update(nothing, 3.0))
+        self.assertEqual((2, 0, 0.0), self.update(1.5, 3.0))
+        self.assertEqual((1, 0, 0.0), self.update(math.inf, 3.0))
+
+
+class HeadingTest(unittest.TestCase):
+    def test_stays_between_minus_pi_and_pi(self):
+        for yaw in (0.0, 1.5, 3.0, -3.0, math.pi):
+            for sign in (1, -1):  # Two quaternions for the same rotation.
+                result = heading(sign * math.sin(yaw / 2), sign * math.cos(yaw / 2))
+                self.assertLessEqual(abs(result), 3.1416)
+                self.assertAlmostEqual(math.cos(yaw), math.cos(result), places=3)
+                self.assertAlmostEqual(math.sin(yaw), math.sin(result), places=3)
+
+
+class OrderTest(unittest.TestCase):
+    def setUp(self):
+        self.order = Order()
+        self.assertTrue(self.order.apply("a", "started"))
+
+    def summary(self):
+        body = self.order.body()
+        return body["orderId"], body["lastNodeId"], len(body["nodeStates"]), [e["errorType"] for e in body["errors"]]
+
+    def test_before_any_mission(self):
+        self.order = Order()
+        self.assertEqual(("", "", 0, []), self.summary())
+
+    def test_running_succeeded_and_canceled(self):
+        self.assertEqual(("a", "start", 1, []), self.summary())
+        self.order.apply("a", "succeeded")
+        self.assertEqual(("a", "goal", 0, []), self.summary())
+        self.order.apply("b", "started")
+        self.order.apply("b", "canceled")
+        self.assertEqual(("b", "start", 0, []), self.summary())
+
+    def test_error_stays_until_another_mission_starts(self):
+        self.order.apply("a", "aborted", "NO_VALID_PATH (208)")
+        self.assertEqual(("a", "start", 1, ["NODE_UNREACHABLE"]), self.summary())
+        self.assertEqual("Nav2 aborted the goal: NO_VALID_PATH (208)", self.order.body()["errors"][0]["errorDescription"])
+        self.order.apply("b", "started")
+        self.assertEqual(("b", "start", 1, []), self.summary())
+
+    def test_the_cancellation_that_follows_a_depleted_battery_does_not_hide_it(self):
+        self.order.apply("a", "depleted")
+        self.assertFalse(self.order.apply("a", "canceled"))
+        self.assertEqual(("a", "start", 1, ["BATTERY_DEPLETED"]), self.summary())
+
+    def test_the_late_end_of_a_replaced_mission_is_ignored(self):
+        self.order.apply("b", "started")
+        self.assertFalse(self.order.apply("a", "aborted", "late"))
+        self.assertEqual(("b", "start", 1, []), self.summary())
 
 
 class InputsTest(unittest.TestCase):

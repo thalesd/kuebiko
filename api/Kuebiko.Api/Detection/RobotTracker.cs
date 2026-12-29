@@ -16,6 +16,13 @@ public static class RobotTracker
         return robot.ActiveMissionId is null ? RobotState.Idle : RobotState.Navigating;
     }
 
+    /// <summary>Null when it is not offline.</summary>
+    public static OfflineReason? OfflineReasonAt(RobotSnapshot robot, DateTimeOffset now, DetectionOptions options) =>
+        StateAt(robot, now, options) != RobotState.Offline ? null
+        : robot.Connected ? OfflineReason.Silent
+        : robot.TurnedOff ? OfflineReason.TurnedOff
+        : OfflineReason.ConnectionLost;
+
     /// <summary>Whether it stopped in the middle of a mission, even if the connection was lost since.</summary>
     public static bool IsStopped(RobotSnapshot robot, DetectionOptions options) =>
         robot.Halted || (robot.ActiveMissionId is not null && !IsMoving(robot, options));
@@ -27,11 +34,12 @@ public static class RobotTracker
             StatusMessage status => (robot with
             {
                 Connected = status.Online,
+                TurnedOff = status.TurnedOff,
                 LastSeenAt = status.Online ? receivedAt : robot.LastSeenAt,
             }, []),
             TelemetryMessage telemetry => ApplyTelemetry(robot, telemetry, receivedAt, options),
             EventMessage { Type: RobotEventType.MissionStarted } started =>
-                Start(robot, started.MissionId, started.Timestamp),
+                Start(robot, started.MissionId, started.Timestamp, started.Late),
             EventMessage ended => End(robot, ended),
             ConfigMessage config => (ApplyConfig(robot, config), []),
             _ => (robot, []),
@@ -65,11 +73,14 @@ public static class RobotTracker
     private static (RobotSnapshot, ImmutableArray<MissionChange>) ApplyTelemetry(
         RobotSnapshot robot, TelemetryMessage message, DateTimeOffset receivedAt, DetectionOptions options)
     {
+        var advanced = message.Telemetry.Odometer > robot.Telemetry?.Odometer;
         robot = robot with
         {
             LastSeenAt = receivedAt,
             LastTelemetry = message,
-            LastAdvanceAt = message.Telemetry.Odometer > robot.Telemetry?.Odometer ? message.Timestamp : robot.LastAdvanceAt,
+            LastAdvanceAt = advanced ? message.Timestamp : robot.LastAdvanceAt,
+            LastAdvanceEarlier = advanced
+                ? message.Timestamp - robot.LastTelemetry!.Timestamp > options.ObservationGap : robot.LastAdvanceEarlier,
             Samples = AddSample(robot.Samples, new(message.Timestamp, message.Telemetry.Odometer), options.StoppedWindow),
         };
         var reported = message.Telemetry.MissionId;
@@ -97,7 +108,7 @@ public static class RobotTracker
         config.ToImmutableSortedDictionary(setting => setting.Key, setting => setting.Value.Value);
 
     private static (RobotSnapshot, ImmutableArray<MissionChange>) Start(
-        RobotSnapshot robot, Guid mission, DateTimeOffset at)
+        RobotSnapshot robot, Guid mission, DateTimeOffset at, bool late = false)
     {
         ImmutableArray<MissionChange> changes = [new(mission, MissionStatus.Active, at)];
         if (mission == robot.LastMissionId)
@@ -107,7 +118,10 @@ public static class RobotTracker
             robot = WithoutMission(robot, halted: false);
             changes = changes.Insert(0, new(replaced, MissionStatus.Canceled, at));
         }
-        return (robot with { ActiveMissionId = mission, MissionStartedAt = at, Halted = false }, changes);
+        return (robot with
+        {
+            ActiveMissionId = mission, MissionStartedAt = at, MissionStartedEarlier = late, Halted = false,
+        }, changes);
     }
 
     private static (RobotSnapshot, ImmutableArray<MissionChange>) End(RobotSnapshot robot, EventMessage message)

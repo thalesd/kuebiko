@@ -1,14 +1,14 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { Evidence, IncidentDetail } from './api';
-import { detail, fakeApi, fakeLive, incident, open, secondsAfter } from './testing';
+import { detail, fakeApi, fakeLive, incident, open, secondsAfter, stoppedAt } from './testing';
 
 const evidence = (cause: Evidence['cause'], value: string): Evidence => ({
   cause,
   description: `Evidence of ${cause}`,
   value,
   at: secondsAfter(39),
-  messageId: `message-${cause}`,
+  source: { topic: `topic-${cause}`, headerId: 7, timestamp: stoppedAt },
 });
 const aborted: IncidentDetail = {
   ...detail,
@@ -110,4 +110,11 @@ test('says when the incident or the page does not exist', async () => {
   view.unmount();
   open('/nowhere', fakeLive().live);
   screen.getByText('This page does not exist');
+});
+
+test('says that a stop nobody saw has no exact time, and names the message behind each evidence', async () => {
+  show({ ...aborted, stoppedEarlier: true });
+  await screen.findByText(/was not receiving data when the robot stopped/);
+  screen.getByText('Robot stopped, at this time or before');
+  screen.getByText('topic-obstacle');
 });

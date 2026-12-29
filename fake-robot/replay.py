@@ -11,7 +11,7 @@ from pathlib import Path
 
 import paho.mqtt.client as mqtt
 
-from contract import CHANNELS, encode, envelope, format_time, topic
+from contract import delivery, encode, format_time, topic
 
 
 def load(path):
@@ -19,44 +19,66 @@ def load(path):
 
 
 def prepare(records, start):
-    """Move a recording to `start`, with new ids.
+    """Move a recording to `start`, with new missions.
 
-    With the original ids a second replay would be ignored as already seen. Ids are replaced
-    consistently, so a message repeated in the recording is still repeated.
+    headerId stays: with a newer timestamp, a number that goes back means that the robot restarted.
     """
     first = datetime.fromisoformat(records[0]["message"]["timestamp"])
-    ids = defaultdict(lambda: str(uuid.uuid4()))
+    ids = defaultdict(lambda: str(uuid.uuid4()), {"": ""})
     result = []
     for record in records:
-        message = record["message"]
-        payload = dict(message["payload"])
-        if payload.get("missionId"):
-            payload["missionId"] = ids[payload["missionId"]]
-        moment = start + (datetime.fromisoformat(message["timestamp"]) - first)
-        result.append({**record, "message": {**message, "messageId": ids[message["messageId"]],
-                                             "timestamp": format_time(moment), "payload": payload}})
+        message = json.loads(json.dumps(record["message"]))
+        message["timestamp"] = format_time(start + (datetime.fromisoformat(message["timestamp"]) - first))
+        if "orderId" in message:
+            message["orderId"] = ids[message["orderId"]]
+        for error in message.get("errors", ()):
+            for reference in error["errorReferences"]:
+                if reference["referenceKey"] == "orderId":
+                    reference["referenceValue"] = ids[reference["referenceValue"]]
+        result.append({**record, "message": message})
     return result
+
+
+def after(connection, state):
+    """The next message of the connection topic."""
+    return {**connection, "headerId": connection["headerId"] + 1, "timestamp": format_time(datetime.now(timezone.utc)),
+            "connectionState": state}
+
+
+def describe(message):
+    if "connectionState" in message:
+        return message["connectionState"]
+    if "values" in message:
+        return json.dumps(message["values"])
+    errors = ",".join(error["errorType"] for error in message["errors"])
+    return f"order {message['orderId'] or 'none'} at {message['lastNodeId'] or 'none'} {errors}"
 
 
 def main():
     records = load(Path(os.environ.get("FIXTURES", "/fixtures")) / f"{sys.argv[1]}.jsonl")
-    robot_id = records[0]["message"]["robotId"]
-    offline = encode("status", envelope(robot_id, "status", {"status": "offline"}))
+    robot_id = records[0]["message"]["serialNumber"]
+    last = [record["message"] for record in records if record["channel"] == "connection"][-1]
+
+    def publish(channel, message):
+        return client.publish(topic(robot_id, channel), encode(channel, message), *delivery(channel))
+
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"fake-{robot_id}")
-    client.will_set(topic(robot_id, "status"), offline, *CHANNELS["status"])
+    client.will_set(topic(robot_id, "connection"), encode("connection", after(last, "CONNECTION_BROKEN")),
+                    *delivery("connection"))
     client.connect(os.environ["MQTT_HOST"], int(os.environ.get("MQTT_PORT", 1883)))
     client.loop_start()
 
-    begin = time.monotonic()
+    begin, told = time.monotonic(), None
     offset = timedelta(milliseconds=records[0]["offsetMs"])
     for record in prepare(records, datetime.now(timezone.utc) + offset):
         time.sleep(max(0.0, begin + record["offsetMs"] / 1000 - time.monotonic()))
         channel, message = record["channel"], record["message"]
-        client.publish(topic(robot_id, channel), encode(channel, message), *CHANNELS[channel])
-        if channel != "telemetry":
-            print(message["timestamp"], message["type"], json.dumps(message["payload"]), flush=True)
-    offline = encode("status", envelope(robot_id, "status", {"status": "offline"}))
-    client.publish(topic(robot_id, "status"), offline, *CHANNELS["status"]).wait_for_publish(5)
+        publish(channel, message)
+        if channel in ("connection", "config", "state") and describe(message) != told:
+            told = describe(message)
+            print(message["timestamp"], channel, told, flush=True)
+    if last["connectionState"] == "ONLINE":
+        publish("connection", after(last, "OFFLINE")).wait_for_publish(5)
     client.disconnect()
     client.loop_stop()
 

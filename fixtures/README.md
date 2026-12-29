@@ -1,7 +1,7 @@
 # Recordings
 
 One JSON object per line: `offsetMs` since the recording started, `channel` (last part of the MQTT topic)
-and `message`, exactly as published. `status` and `config` come first because they are retained.
+and `message`, exactly as published. `connection` and `config` come first because they are retained.
 
 | File | Origin | Story after a first successful mission |
 |---|---|---|
@@ -20,4 +20,5 @@ FIXTURE=battery docker compose --profile fake up    # play one
 curl http://127.0.0.1:5080/api/robots               # what the API makes of it
 ```
 
-Replaying moves the timestamps to now and replaces message and mission ids, keeping repeated ids repeated.
+Replaying moves the timestamps to now and replaces the mission ids. `headerId` stays: with a newer timestamp, a number
+that goes back means that the robot restarted.

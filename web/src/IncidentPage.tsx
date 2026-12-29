@@ -70,6 +70,9 @@ function Incident({ incident }: { incident: IncidentDetail }) {
           <Badge kind={incident.resolvedAt ? 'Resolved' : 'Open'} />
         </div>
         <p>{explain(incident)}</p>
+        {incident.stoppedEarlier && (
+          <p>Kuebiko was not receiving data when the robot stopped. It stopped at the time shown or before.</p>
+        )}
       </section>
       <div className="columns">
         <EvidenceList incident={incident} />
@@ -129,7 +132,13 @@ function Candidate({ cause, incident }: { cause: Cause; incident: IncidentDetail
               <p>{item.description}</p>
               <p className="value">{item.value}</p>
               <p className="source">
-                <Time at={item.at} /> · message <code>{item.messageId}</code>
+                <Time at={item.at} />
+                {item.source && (
+                  <>
+                    {' '}
+                    · message {item.source.headerId} of <code>{item.source.topic}</code>
+                  </>
+                )}
               </p>
             </li>
           ))}
@@ -141,7 +150,7 @@ function Candidate({ cause, incident }: { cause: Cause; incident: IncidentDetail
 function Timeline({ incident }: { incident: IncidentDetail }) {
   const { mission, stoppedAt, openedAt, resolvedAt } = incident;
   const steps: { at: string; name: string; detail?: string | null }[] = [
-    { at: stoppedAt, name: 'Robot stopped' },
+    { at: stoppedAt, name: incident.stoppedEarlier ? 'Robot stopped, at this time or before' : 'Robot stopped' },
     { at: openedAt, name: 'Incident opened' },
   ];
   if (mission?.endedAt) steps.push({ at: mission.endedAt, name: missionEndings[mission.status], detail: mission.reason });

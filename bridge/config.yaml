@@ -1,4 +1,11 @@
+mapId: tb3_sandbox
+statePeriodSeconds: 5
+
 nearObstacleMeters: 1.0
+# A beam that stops reading after being this close to the minimum range is taken as an obstacle.
+tooCloseMarginMeters: 0.2
+# "localized" is true while the standard deviation that AMCL gives for x and for y is at most this.
+localizedDeviationMeters: 0.5
 odometerStepMeters: 0.05
 
 # The bridge fails when an input takes longer than this. Starting includes waiting for the simulator.

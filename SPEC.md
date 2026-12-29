@@ -50,66 +50,65 @@ Regras de arquitetura:
 
 ## 3. Contrato MQTT
 
-Envelope de toda mensagem:
+Versão 2. O Kuebiko lê as mensagens `connection`, `state` e `visualization` definidas pelo [VDA 5050 3.0.1](https://github.com/VDA5050/VDA5050/blob/3.0.1/VDA5050_EN.md) e duas mensagens próprias. Não envia ordens e **não é uma implementação conforme do padrão**: `order`, `instantActions` e `factsheet`, que são obrigatórios, ficam de fora.
+
+| Tópico | Origem | QoS | Retida | Quando |
+|---|---|---|---|---|
+| `vda5050/v3/ROBOTIS/{id}/connection` | VDA | 1 | sim | Ao conectar, ao desligar e via Last Will |
+| `vda5050/v3/ROBOTIS/{id}/state` | VDA | 0 | não | A cada mudança de missão, erro ou movimento e a cada 5 s |
+| `vda5050/v3/ROBOTIS/{id}/visualization` | VDA | 0 | não | 1 vez por segundo |
+| `kuebiko/v1/ROBOTIS/{id}/config` | própria | 1 | sim | Ao iniciar e a cada mudança |
+| `kuebiko/v1/ROBOTIS/{id}/sensors` | própria | 0 | não | 1 vez por segundo |
+
+Os schemas em `contract/schemas/` são a definição exata; os três do VDA são os oficiais, sem alteração. Na API, um adaptador traduz o contrato para o modelo interno. **As regras de detecção e diagnóstico não conhecem VDA 5050.**
+
+**Cabeçalho.** Toda mensagem começa com `headerId`, `timestamp` (relógio real em UTC, não o do simulador), `version`, `manufacturer` e `serialNumber`. O `headerId` cresce de 1 em 1 por tópico:
+
+- Pulou número: mensagem perdida. Vira métrica (`kuebiko.messages.lost`), não incidente.
+- Mesmo `headerId` e mesmo `timestamp`, ou os dois mais antigos que os últimos: repetida, ignorar.
+- Voltou para trás com `timestamp` mais novo: o `bridge` reiniciou. Não é perda.
+
+**connection.** `ONLINE`; `OFFLINE`, desligado de propósito; `CONNECTION_BROKEN`, publicado pelo Last Will quando a conexão cai ou o `bridge` falha. O Last Will é escrito na conexão, então a API usa o horário de recebimento. Ele leva o número seguinte ao do `ONLINE`.
+
+**state.** A missão é um grafo mínimo: `start`, `start-goal` e `goal`.
+
+| Modelo interno | No `state` |
+|---|---|
+| Missão | `orderId`, o UUID que o Nav2 dá à missão |
+| Em andamento | `nodeStates` não vazio e sem erro |
+| Concluída | `nodeStates` vazio e `lastNodeId` = `goal` |
+| Cancelada | `nodeStates` vazio e `lastNodeId` = `start` |
+| Abortada | erro `NODE_UNREACHABLE`, nível `CRITICAL` |
+| Bateria esgotada | erro `BATTERY_DEPLETED`, nível `FATAL`, um tipo nosso |
+| Bateria | `powerSupply.stateOfCharge` |
+
+O erro continua em `errors` até outra missão começar. Assim, uma falha ocorrida com a API fora do ar ainda é encontrada.
+
+**visualization.** Posição e velocidade. `referenceStateHeaderId` diz a qual `state` ela se refere: se a API perdeu aquele `state`, espera o próximo antes de concluir qualquer coisa.
+
+**config.** `hash` (sha256 do conjunto ordenado) e `values`, com as chaves listadas na configuração do `bridge`.
+
+**sensors.** Tem o mesmo `timestamp` da `visualization` do mesmo segundo; juntas, formam uma amostra de telemetria.
 
 ```json
 {
-  "schemaVersion": 1,
-  "messageId": "uuid",
-  "robotId": "tb3-01",
-  "timestamp": "2027-01-10T14:03:22.120Z",
-  "type": "telemetry",
-  "payload": {}
-}
-```
-
-`timestamp` é o relógio real em UTC, não o tempo do simulador.
-
-`type` é `telemetry`, `config`, `status` ou, no tópico `events`, o nome do evento. O payload de `status` é `{ "status": "online" }` ou `{ "status": "offline" }`. Os schemas em `contract/schemas/` são a definição exata.
-
-| Tópico | QoS | Retida | Quando |
-|---|---|---|---|
-| `robots/{id}/telemetry` | 0 | não | 1 vez por segundo |
-| `robots/{id}/events` | 1 | não | Quando algo acontece |
-| `robots/{id}/config` | 1 | sim | Ao iniciar e a cada mudança |
-| `robots/{id}/status` | 1 | sim | `online` ao conectar, `offline` via Last Will |
-
-O status `offline` do Last Will é publicado pelo broker com um envelope montado na conexão. Por isso, para essa mensagem, a API usa o horário de recebimento, não o `timestamp`.
-
-**Telemetry**
-
-```json
-{
-  "pose": { "x": 1.20, "y": -0.45, "yaw": 0.31 },
   "odometer": 14.35,
-  "linearSpeed": 0.18,
-  "batteryPercent": 76.5,
-  "nearObstacleRatio": 0.12,
-  "missionId": "uuid ou null"
+  "laser": { "totalBeams": 360, "validBeams": 342, "tooCloseBeams": 0, "nearObstacleRatio": 0.12 }
 }
 ```
 
-`nearObstacleRatio` é a fração das leituras válidas do laser abaixo de 1,0 m. Uma leitura `inf` (nada no alcance) é válida e distante.
+- `odometer` é a distância percorrida em metros, medida pela odometria, **sem contar as manobras de recuperação** do Nav2 (girar, recuar). Só aumenta, exceto quando o `bridge` reinicia e ele volta a zero. O movimento é medido por ele, e não pela posição: com o robô cercado, a localização deriva e a posição muda com o robô parado (ver `docs/faults.md`). O VDA 5050 não tem um campo equivalente.
+- `validBeams`: leituras entre a distância mínima e a máxima do sensor.
+- `tooCloseBeams`: feixes sem leitura válida cuja última leitura válida estava a até 0,2 m da distância mínima. Contam como obstáculo próximo.
+- `nearObstacleRatio`: (válidas abaixo de 1,0 m + `tooCloseBeams`) ÷ (`validBeams` + `tooCloseBeams`), ou `null` se o divisor for zero.
 
-`odometer` é a distância percorrida em metros, medida pela odometria, **sem contar as manobras de recuperação** do Nav2 (girar, recuar). Só aumenta, exceto quando o `bridge` reinicia e ele volta a zero. O movimento é medido por ele, e não por `pose`: com o robô cercado, a localização deriva e a pose muda com o robô parado (ver `docs/faults.md`).
+**Desvios conscientes do VDA 5050**
 
-`missionId` é o UUID que o Nav2 dá à missão. Fica `null` quando não há missão ativa.
-
-**Events**: `mission_started`, `mission_succeeded`, `mission_aborted`, `battery_depleted`. Todos levam `missionId`; `mission_aborted` leva também `reason`, com o texto disponível no Nav2.
-
-**Config**
-
-```json
-{
-  "hash": "sha256 do conjunto ordenado",
-  "values": {
-    "local_costmap.robot_radius": 0.22,
-    "global_costmap.robot_radius": 0.22
-  }
-}
-```
-
-A lista de chaves observadas fica em um arquivo de configuração do `bridge`.
+1. As missões nascem no Nav2, e o `bridge` cria a ordem a partir delas.
+2. Uma missão nova substitui a abortada. No padrão, a ordem fica até ser cancelada.
+3. `localized` não gera diagnóstico nem o erro `LOCALIZATION_ERROR`. É verdadeiro enquanto o desvio padrão que o AMCL informa para x e para y for de até 0,5 m.
+4. `safetyState` e `operatingMode` são fixos, porque o simulador não tem botão de emergência nem modo manual.
+5. `nodePosition` não é enviado: quem só observa o Nav2 não recebe o destino exato da missão.
 
 ## 4. As três falhas
 
@@ -117,7 +116,7 @@ Um script `scripts/fault` provoca e desfaz cada falha.
 
 | Falha | Como provocar | O que o robô faz |
 |---|---|---|
-| `battery` | O `bridge` simula a bateria e a leva a 3% | Cancela a missão e emite `battery_depleted` |
+| `battery` | O `bridge` simula a bateria e a leva a 3% | Cancela a missão e informa o erro `BATTERY_DEPLETED` |
 | `obstacle` | Criar caixas no Gazebo em volta do robô | O Nav2 não encontra rota e aborta |
 | `config` | Alterar `robot_radius` para um valor grande demais | O Nav2 não encontra rota e aborta |
 
@@ -131,24 +130,25 @@ Estados do robô: `Offline`, `Idle`, `Navigating`, `Stopped`.
 
 - `Navigating`: há missão ativa e o robô se move.
 - `Stopped`: a missão foi abortada, a bateria acabou, ou há missão ativa e o `odometer` avançou menos de 0,10 m em 15 s.
-- `Offline`: Last Will recebido ou nenhuma telemetria por 10 s.
+- `Offline`: desligado, conexão perdida ou nenhuma telemetria por 10 s. A tela diz qual dos três.
 - `Idle`: online e sem missão ativa.
 
 Regras do estado:
 
 - O movimento é medido com o `timestamp` das mensagens, e `Offline` com o horário de recebimento. Assim, uma diferença entre o relógio do robô e o da API não muda o estado.
 - O robô fica em `Stopped` depois de um abort ou do fim da bateria até começar outra missão.
-- Uma missão cancelada não gera evento: a API a dá por cancelada quando a telemetria traz `missionId` nulo ou de outra missão. O `mission_aborted` pode chegar depois dessa telemetria e, nesse caso, corrige o resultado.
+- Uma missão sai da telemetria quando é cancelada. Um abort informado depois disso corrige o resultado.
 
 Regras do incidente:
 
 - Entrar em `Stopped` abre um incidente. Existe **no máximo um incidente aberto por robô**, garantido por índice único parcial no banco.
 - `stoppedAt` é o momento do último avanço do `odometer`, não o da detecção. Manobras de recuperação não contam como movimento. Se o robô não avançou nada na missão, é o início dela: o tempo ocioso anterior não é parada.
+- Se a API não estava recebendo dados quando o robô parou, `stoppedAt` é só o limite: ele parou naquele horário **ou antes**. O incidente diz isso (`stoppedEarlier`), e o tempo parado aparece como "pelo menos".
 - O incidente fecha quando uma missão avança 0,5 m ou termina com sucesso. Pode ser uma missão nova ou a mesma, se ela voltou a andar antes de abortar.
 - `downtime = resolvedAt - stoppedAt`. Essa é a métrica de negócio do projeto.
 - `Offline` durante um incidente não o fecha.
 - Se a conexão cair sem incidente aberto, a tela mostra `Offline`, mas nenhum incidente é criado nesta etapa.
-- Mensagem repetida (`messageId` já visto) é ignorada.
+- Mensagem repetida é ignorada (ver o cabeçalho, na seção 3).
 
 Os limites numéricos ficam em configuração, com esses valores como padrão.
 
@@ -160,9 +160,9 @@ O diagnóstico é feito ao abrir o incidente e **refeito quando a missão aborta
 
 | Causa | Condição |
 |---|---|
-| `battery_depleted` | Evento `battery_depleted` ou bateria em 5% ou menos na parada |
+| `battery_depleted` | Bateria esgotada informada pelo robô ou bateria em 5% ou menos na parada |
 | `configuration` | Missão abortada **e** alguma chave observada mudou desde a última missão com sucesso |
-| `obstacle` | Missão abortada **e** `nearObstacleRatio` de 0,8 ou mais na última telemetria antes do abort |
+| `obstacle` | Missão abortada **e** `nearObstacleRatio` de 0,8 ou mais na última telemetria quando o abort é informado |
 | `unknown` | Nenhuma condição ou mais de uma atendida |
 
 - O diagnóstico só é refeito no abort da missão que abriu o incidente. O abort de outra missão, antes de o robô voltar a andar, faz parte da mesma parada.
@@ -170,7 +170,7 @@ O diagnóstico é feito ao abrir o incidente e **refeito quando a missão aborta
 - Para `obstacle`, a última telemetria precisa ter menos de 10 s no momento do abort. Uma leitura antiga não prova nada.
 - Se mais de uma condição for atendida, a causa é `unknown` e a tela lista todas as candidatas com suas evidências.
 - **Errar a causa é pior que dizer `unknown`.** Nunca desempatar por palpite.
-- Cada evidência guarda descrição, valor, horário e o `messageId` de origem.
+- Cada evidência guarda descrição, valor, horário e a mensagem de origem: tópico, `headerId` e `timestamp`.
 - Sem missão anterior com sucesso, a comparação usa a primeira configuração recebida, e a evidência diz isso.
 
 ## 7. Persistência e API

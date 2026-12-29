@@ -3,9 +3,9 @@
   "recording": "obstacle",
   "fault": {
     "cause": "obstacle",
-    "causedAt": "2026-12-29T01:11:43.686Z",
-    "confirmedAt": "2026-12-29T01:11:43.835Z",
-    "undoneAt": "2026-12-29T01:12:08.905Z",
+    "causedAt": "2026-12-29T17:59:42.522Z",
+    "confirmedAt": "2026-12-29T17:59:42.787Z",
+    "undoneAt": "2026-12-29T18:00:14.828Z",
     "parameters": {
       "distanceMeters": 0.6
     }
@@ -19,18 +19,18 @@
     {
       "outcome": "aborted",
       "errorCode": 208,
-      "recoveries": 16
+      "recoveries": 19
     },
     {
       "outcome": "succeeded",
       "errorCode": 0,
-      "recoveries": 0
+      "recoveries": 6
     }
   ],
   "versions": {
-    "gitCommit": "6b48157d110bf4cc03652202a15bdca430f67e56",
-    "gitDirty": false,
-    "simImage": "sha256:8b0a19434b31fc13601ed4a70ad64efaf60a6abcaaaf131432f21aea86ed1568",
+    "gitCommit": "70f52866a51d761c0ff8dc031897fef9f2952911",
+    "gitDirty": true,
+    "simImage": "sha256:a96cae7321bae7f9883a1abb842e90b800d45f16bbd9c5de7b52ed40f06fa218",
     "rosDistro": "jazzy",
     "packages": {
       "ros-jazzy-gz-sim-vendor": "0.0.13-1noble.20261031.125555",

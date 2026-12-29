@@ -1,16 +1,19 @@
 import { observeServerTime } from './clock';
 
 export type RobotState = 'Offline' | 'Idle' | 'Navigating' | 'Stopped';
+export type OfflineReason = 'TurnedOff' | 'ConnectionLost' | 'Silent';
 export type Cause = 'unknown' | 'battery_depleted' | 'configuration' | 'obstacle';
 export type MissionStatus = 'Active' | 'Succeeded' | 'Aborted' | 'BatteryDepleted' | 'Canceled';
 
 export interface Robot {
   id: string;
   state: RobotState;
+  /** Only while it is offline. */
+  offlineReason: OfflineReason | null;
   batteryPercent: number | null;
   missionId: string | null;
   lastSeenAt: string | null;
-  openIncident: { id: string; cause: Cause; stoppedAt: string } | null;
+  openIncident: { id: string; cause: Cause; stoppedAt: string; stoppedEarlier: boolean } | null;
 }
 
 export interface Incident {
@@ -19,6 +22,8 @@ export interface Incident {
   missionId: string | null;
   cause: Cause;
   stoppedAt: string;
+  /** Nobody was listening when it stopped: it was at `stoppedAt` or before. */
+  stoppedEarlier: boolean;
   openedAt: string;
   resolvedAt: string | null;
   downtimeSeconds: number | null;
@@ -36,7 +41,8 @@ export interface Evidence {
   description: string;
   value: string;
   at: string;
-  messageId: string;
+  /** The MQTT message that shows it. Null in incidents recorded with an older contract. */
+  source: { topic: string; headerId: number; timestamp: string } | null;
 }
 
 export interface TelemetryPoint {
@@ -44,7 +50,7 @@ export interface TelemetryPoint {
   odometer: number;
   linearSpeed: number;
   batteryPercent: number;
-  nearObstacleRatio: number;
+  nearObstacleRatio: number | null;
 }
 
 export interface IncidentDetail extends Omit<Incident, 'missionId'> {

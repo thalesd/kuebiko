@@ -24,6 +24,7 @@ export const secondsAfter = (seconds: number) => new Date(Date.parse(stoppedAt) 
 export const robot: Robot = {
   id: 'tb3-01',
   state: 'Navigating',
+  offlineReason: null,
   batteryPercent: 76.5,
   missionId: '6f1c2f7e-0000-4000-8000-000000000001',
   lastSeenAt: stoppedAt,
@@ -36,6 +37,7 @@ export const incident: Incident = {
   missionId: robot.missionId,
   cause: 'unknown',
   stoppedAt,
+  stoppedEarlier: false,
   openedAt: secondsAfter(15),
   resolvedAt: null,
   downtimeSeconds: null,

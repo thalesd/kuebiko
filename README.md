@@ -20,6 +20,10 @@ fake-robot (no ROS) --------+           SignalR
                                        React screen
 ```
 
+Kuebiko reads the `connection`, `state` and `visualization` messages defined by
+[VDA 5050](https://github.com/VDA5050/VDA5050) 3.0.1, plus its own diagnostic topics. It does not send orders and is not
+a compliant fleet control or robot implementation.
+
 > **Do not expose this to a network.** There is no login. Every port is bound to `127.0.0.1` on purpose.
 
 ## Run it
@@ -73,6 +77,24 @@ Nav2 believed it was touching a pillar. The robot really was still stopped, and 
 
 These are 40 runs of one simulated robot in one room, with faults chosen in advance. They show that the rules do what
 they were designed to do, not how they would do in a real operation. Every run is in [docs/results/](docs/results/README.md).
+
+They were measured with the first version of the MQTT contract and have not been repeated with the current one.
+
+## The contract and VDA 5050
+
+The [schemas](contract/schemas/README.md) of the three standard messages are the official ones, unmodified. An adapter in
+the API turns them into its own model, and the rules know nothing of the standard. It differs on purpose:
+
+- Missions are born in Nav2. The bridge makes the order, a graph with only a start, an edge and a goal.
+- A new mission replaces an aborted one. In the standard the order stays until it is canceled.
+- `localized` is true while the standard deviation given by AMCL, for x and for y, is at most 0.5 m. Being lost causes
+  neither a diagnosis nor the `LOCALIZATION_ERROR` of the standard.
+- `safetyState` and `operatingMode` are fixed: the simulator has no emergency stop and no manual mode.
+- `nodePosition` is not sent: Nav2 does not tell an observer the exact goal of a mission.
+- `BATTERY_DEPLETED` is an error type of our own.
+
+Kuebiko's own messages carry what the standard has no field for: the configuration, a summary of the laser and the
+distance driven. That distance, and not the position, tells whether the robot moves: localization drifts while it is boxed in.
 
 ## Test and measure
 

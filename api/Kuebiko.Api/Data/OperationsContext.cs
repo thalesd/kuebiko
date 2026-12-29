@@ -14,6 +14,9 @@ public sealed class RobotRow
 
     /// <summary>The <see cref="RobotSnapshot"/> after the last message, as JSON.</summary>
     public required string Snapshot { get; set; }
+
+    /// <summary>The <see cref="AdapterState"/> after the same message. Null in a robot last seen with contract v1.</summary>
+    public string? Adapter { get; set; }
 }
 
 public sealed class MissionRow
@@ -40,7 +43,7 @@ public sealed class TelemetryRow
     public double Odometer { get; init; }
     public double LinearSpeed { get; init; }
     public double BatteryPercent { get; init; }
-    public double NearObstacleRatio { get; init; }
+    public double? NearObstacleRatio { get; init; }
     public Guid? MissionId { get; init; }
 }
 
@@ -71,6 +74,7 @@ public sealed class IncidentRow
     public required string RobotId { get; init; }
     public Guid? MissionId { get; init; }
     public DateTimeOffset StoppedAt { get; init; }
+    public bool StoppedEarlier { get; init; }
     public DateTimeOffset OpenedAt { get; init; }
     public DateTimeOffset? ResolvedAt { get; set; }
     public Cause Cause { get; set; }
@@ -93,6 +97,11 @@ public sealed class ProcessedMessageRow
 {
     public required Guid MessageId { get; init; }
     public DateTimeOffset ReceivedAt { get; init; }
+
+    // Null in the messages of contract v1.
+    public string? Topic { get; init; }
+    public long? HeaderId { get; init; }
+    public DateTimeOffset? Timestamp { get; init; }
 }
 
 public sealed partial class OperationsContext(DbContextOptions<OperationsContext> options) : DbContext(options)
@@ -110,6 +119,7 @@ public sealed partial class OperationsContext(DbContextOptions<OperationsContext
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.Entity<RobotRow>().Property(row => row.Snapshot).HasColumnType("jsonb");
+        model.Entity<RobotRow>().Property(row => row.Adapter).HasColumnType("jsonb");
         model.Entity<MissionRow>(mission =>
         {
             mission.Property(row => row.Status).HasConversion<string>();

@@ -9,7 +9,7 @@ import time
 
 import paho.mqtt.client as mqtt
 
-from contract import topic, validate
+from contract import CHANNELS, topic, validate
 
 
 def main():
@@ -31,7 +31,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
     client.on_message = on_message
-    client.on_connect = lambda c, *_: c.subscribe(topic(robot_id, "+"), qos=1)
+    client.on_connect = lambda c, *_: c.subscribe([(topic(robot_id, channel), 1) for channel in CHANNELS])
     client.connect(os.environ["MQTT_HOST"], int(os.environ.get("MQTT_PORT", 1883)))
     client.loop_start()
     stop.wait()

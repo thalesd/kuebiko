@@ -1,10 +1,9 @@
-using Kuebiko.Api.Contract;
 using Kuebiko.Api.Detection;
 using static Kuebiko.Api.Detection.RobotState;
 
 namespace Kuebiko.Api.Tests;
 
-/// <summary>Every recording, through the parser and the tracker, with the clock of the recording.</summary>
+/// <summary>Every recording, through the parser, the adapter and the rules, with the clock of the recording.</summary>
 public class RecordingTests
 {
     public static TheoryData<string, RobotState[]> Expected => new()
@@ -72,16 +71,13 @@ public class RecordingTests
     {
         var start = new DateTimeOffset(2027, 1, 10, 14, 0, 0, TimeSpan.Zero);
         var robot = new RobotSnapshot("tb3-01");
-        var seen = new HashSet<Guid>();
-        foreach (var record in Fixture.Load(name))
-        {
-            var message = MessageParser.Parse(record.Topic, record.Body);
-            if (!seen.Add(message.Id))
-                continue;
-            var receivedAt = start.AddMilliseconds(record.OffsetMs);
-            var outcome = RobotMonitor.Process(robot, message, receivedAt, new());
-            robot = outcome.Robot;
-            observe(outcome, receivedAt);
-        }
+        foreach (var (record, translation) in Fixture.Load(name).Translate())
+            foreach (var message in translation.Messages)
+            {
+                var receivedAt = start.AddMilliseconds(record.OffsetMs);
+                var outcome = RobotMonitor.Process(robot, message, receivedAt, new());
+                robot = outcome.Robot;
+                observe(outcome, receivedAt);
+            }
     }
 }

@@ -17,7 +17,8 @@ public static class Diagnosis
                 message.Timestamp, message.Id);
         if (robot.LastTelemetry is { } last && last.Telemetry.BatteryPercent <= options.DepletedBatteryPercent)
             yield return new(Cause.BatteryDepleted, "Battery level when the robot stopped",
-                FormattableString.Invariant($"{last.Telemetry.BatteryPercent}%"), last.Timestamp, last.Id);
+                FormattableString.Invariant($"{last.Telemetry.BatteryPercent}%"),
+                last.BatterySource?.At ?? last.Timestamp, last.BatterySource?.Id ?? last.Id);
     }
 
     public static IEnumerable<Evidence> Configuration(RobotSnapshot robot)
@@ -35,7 +36,7 @@ public static class Diagnosis
     {
         if (robot.LastTelemetry is { } last && abortedAt - last.Timestamp < options.TelemetryTimeout
             && last.Telemetry.NearObstacleRatio >= options.ObstacleRatio)
-            yield return new(Cause.Obstacle, "Share of laser readings under 1 m in the last telemetry before the abort",
+            yield return new(Cause.Obstacle, "Share of laser readings under 1 m in the last telemetry when the abort was reported",
                 FormattableString.Invariant($"{last.Telemetry.NearObstacleRatio}"), last.Timestamp, last.Id);
     }
 

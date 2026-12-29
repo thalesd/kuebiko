@@ -1,4 +1,10 @@
-import type { Cause, MissionStatus } from './api';
+import type { Cause, MissionStatus, OfflineReason } from './api';
+
+export const offlineNames: Record<OfflineReason, string> = {
+  TurnedOff: 'Turned off',
+  ConnectionLost: 'Connection lost',
+  Silent: 'Not responding',
+};
 
 const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium' });
 const timeOnly = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium' });

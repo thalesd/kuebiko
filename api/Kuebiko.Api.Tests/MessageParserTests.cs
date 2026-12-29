@@ -6,8 +6,8 @@ namespace Kuebiko.Api.Tests;
 
 public class MessageParserTests
 {
-    private static Recorded First(string type) =>
-        Fixture.Load("obstacle").First(record => record.Type == type);
+    private static Recorded First(string channel) =>
+        Fixture.Load("obstacle").First(record => record.Channel == channel);
 
     public static TheoryData<string> Recordings => [.. Fixture.Names];
 
@@ -18,59 +18,40 @@ public class MessageParserTests
         foreach (var record in Fixture.Load(name))
         {
             var message = MessageParser.Parse(record.Topic, record.Body);
-            Assert.Equal((string)record.Message["messageId"]!, message.Id.ToString());
-            Assert.Equal("tb3-01", message.RobotId);
+            Assert.Equal((record.Channel, "tb3-01", record.HeaderId), (message.Channel, message.RobotId, message.HeaderId));
+            Assert.Equal(TimeSpan.Zero, message.Timestamp.Offset);
         }
     }
 
-    [Fact]
-    public void Telemetry_keeps_its_values()
-    {
-        var record = First("telemetry");
-        var payload = record.Message["payload"]!;
-        payload["missionId"] = "6ec29a10-ec88-43d0-a621-2ac3024a481c";
-        payload["pose"] = new JsonObject { ["x"] = 1.2, ["y"] = -0.45, ["yaw"] = 0.31 };
-        payload["odometer"] = 14.35;
-        payload["linearSpeed"] = 0.18;
-        payload["batteryPercent"] = 76.5;
-        payload["nearObstacleRatio"] = 0.12;
-        var message = Assert.IsType<TelemetryMessage>(MessageParser.Parse(record.Topic, record.Body));
-        Assert.Equal(new Telemetry(new Pose(1.2, -0.45, 0.31), 14.35, 0.18, 76.5, 0.12,
-            Guid.Parse("6ec29a10-ec88-43d0-a621-2ac3024a481c")), message.Telemetry);
-        Assert.Equal(TimeSpan.Zero, message.Timestamp.Offset);
-    }
-
-    [Fact]
-    public void Abort_keeps_its_reason()
-    {
-        var record = First("mission_aborted");
-        var message = Assert.IsType<EventMessage>(MessageParser.Parse(record.Topic, record.Body));
-        Assert.Equal((RobotEventType.MissionAborted, "NO_VALID_PATH (208)"), (message.Type, message.Reason));
-    }
-
     [Theory]
-    [InlineData("telemetry", "schemaVersion", "2")]
-    [InlineData("telemetry", "timestamp", "\"2027-13-45T14:03:22.120Z\"")]
-    [InlineData("telemetry", "payload", "{}")]
-    [InlineData("telemetry", "extra", "1")]
-    [InlineData("telemetry", "type", "\"status\"")]
-    [InlineData("mission_started", "type", "\"mission_aborted\"")] // Without a reason.
-    [InlineData("mission_aborted", "type", "\"mission_started\"")] // With a reason.
-    [InlineData("status", "payload", "{\"status\":\"asleep\"}")]
-    [InlineData("config", "payload", "{\"hash\":\"abc\",\"values\":{\"a\":1}}")]
-    public void Message_outside_the_contract_is_refused(string type, string property, string value)
+    [InlineData("state", "timestamp", "\"2027-13-45T14:03:22.120Z\"")]
+    [InlineData("state", "timestamp", "\"2027-01-10T14:03:22.120\"")]
+    [InlineData("state", "headerId", "-1")]
+    [InlineData("state", "nodeStates", "null")]
+    [InlineData("state", "powerSupply", "{\"stateOfCharge\":101,\"charging\":false}")]
+    [InlineData("connection", "connectionState", "\"ASLEEP\"")]
+    [InlineData("visualization", "referenceStateHeaderId", "\"120\"")]
+    [InlineData("sensors", "version", "\"2.0.0\"")]
+    [InlineData("sensors", "laser", "{}")]
+    [InlineData("sensors", "extra", "1")]
+    [InlineData("config", "hash", "\"abc\"")]
+    [InlineData("config", "values", "{}")]
+    public void Message_outside_the_contract_is_refused(string channel, string property, string value)
     {
-        var record = First(type);
+        var record = First(channel);
         record.Message[property] = JsonNode.Parse(value);
         Assert.Throws<ContractException>(() => MessageParser.Parse(record.Topic, record.Body));
     }
 
     [Theory]
-    [InlineData("robots/other/telemetry")]
-    [InlineData("robots/tb3-01/commands")]
-    [InlineData("robots/tb3-01")]
+    [InlineData("kuebiko/v1/ROBOTIS/other/sensors")]
+    [InlineData("kuebiko/v1/ACME/tb3-01/sensors")]
+    [InlineData("vda5050/v3/ROBOTIS/tb3-01/sensors")] // Not a topic of the standard.
+    [InlineData("kuebiko/v2/ROBOTIS/tb3-01/sensors")]
+    [InlineData("vda5050/v3/ROBOTIS/tb3-01/order")]
+    [InlineData("robots/tb3-01/telemetry")]
     public void Topic_must_match_the_message(string topic) =>
-        Assert.Throws<ContractException>(() => MessageParser.Parse(topic, First("telemetry").Body));
+        Assert.Throws<ContractException>(() => MessageParser.Parse(topic, First("sensors").Body));
 
     [Theory]
     [InlineData("")]
@@ -79,5 +60,5 @@ public class MessageParserTests
     [InlineData("[]")]
     public void Body_must_be_a_json_object(string body) =>
         Assert.Throws<ContractException>(() =>
-            MessageParser.Parse("robots/tb3-01/telemetry", Encoding.UTF8.GetBytes(body)));
+            MessageParser.Parse("vda5050/v3/ROBOTIS/tb3-01/state", Encoding.UTF8.GetBytes(body)));
 }

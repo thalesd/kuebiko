@@ -6,6 +6,7 @@ import signal
 import sys
 import time
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
@@ -13,6 +14,7 @@ import rclpy
 import yaml
 from action_msgs.msg import GoalStatusArray
 from action_msgs.srv import CancelGoal
+from geometry_msgs.msg import PoseWithCovarianceStamped
 from nav2_msgs.action import ComputePathToPose, FollowPath, NavigateToPose
 from nav_msgs.msg import Odometry
 from rcl_interfaces.msg import ParameterEvent, SetParametersResult
@@ -24,11 +26,12 @@ from rclpy.time import Time
 from sensor_msgs.msg import LaserScan
 from tf2_ros import Buffer, TransformListener
 
-from contract import CHANNELS, encode, envelope, topic
-from logic import (Battery, InputLost, Inputs, MissionTracker, Odometer, abort_reason, config_payload,
-                   near_obstacle_ratio)
+from contract import Headers, delivery, encode, topic
+from logic import (Battery, InputLost, Inputs, Laser, MissionTracker, Odometer, Order, abort_reason, config_payload,
+                   heading)
 
 READY_FILE = Path("/tmp/ready")
+ABORT_REASON_SECONDS = 2
 ACTION = "/navigate_to_pose/_action"
 ODOMETRY, SCAN, POSE, CONFIG = "/odom", "/scan", "the transform from map to base_link", "the Nav2 parameters"
 ERROR_NAMES = {
@@ -45,34 +48,37 @@ class Publisher:
     """MQTT side: validates, publishes, and announces whether the robot is online."""
 
     def __init__(self, robot_id, host, port):
-        self._robot_id = robot_id
+        self._robot_id, self._headers, self._has_will = robot_id, Headers(robot_id), False
         self._client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"bridge-{robot_id}")
         self._client.on_pre_connect = lambda *_: self._renew_will()
-        self._client.on_connect = lambda *_: self._announce("online")
+        self._client.on_connect = lambda *_: self._on_connect()
         self._client.connect_async(host, port, keepalive=5)
 
     def start(self):
         """Connecting announces the robot as online. What was published before this is sent then."""
         self._client.loop_start()
 
-    def _status(self, status):
-        return encode("status", envelope(self._robot_id, "status", {"status": status}))
-
     def _renew_will(self):
-        # One per connection: the API would ignore a second "offline" with the same messageId.
-        self._client.will_set(topic(self._robot_id, "status"), self._status("offline"), *CHANNELS["status"])
+        if self._has_will:  # The connection fell: the broker published the last one, with its number.
+            self._headers.skip("connection")
+            self._has_will = False
+        # It takes the number after that of the ONLINE about to be sent.
+        will = self._headers.preview("connection", {"connectionState": "CONNECTION_BROKEN"}, ahead=1)
+        self._client.will_set(topic(self._robot_id, "connection"), encode("connection", will), *delivery("connection"))
 
-    def _announce(self, status):
-        return self._client.publish(topic(self._robot_id, "status"), self._status(status), *CHANNELS["status"])
+    def _on_connect(self):
+        self._has_will = True
+        self.publish("connection", {"connectionState": "ONLINE"})
 
-    def publish(self, channel, message_type, payload):
-        message = encode(channel, envelope(self._robot_id, message_type, payload))
-        self._client.publish(topic(self._robot_id, channel), message, *CHANNELS[channel])
+    def publish(self, channel, body, moment=None):
+        """Returns the message with its header, and what paho says about sending it."""
+        message = self._headers.message(channel, body, moment)
+        return message, self._client.publish(topic(self._robot_id, channel), encode(channel, message), *delivery(channel))
 
     def close(self):
-        # A clean disconnect does not trigger the Last Will.
+        """Turned off on purpose. Without this, as in a failure, the broker publishes CONNECTION_BROKEN."""
         if self._client.is_connected():
-            self._announce("offline").wait_for_publish(2)
+            self.publish("connection", {"connectionState": "OFFLINE"})[1].wait_for_publish(2)
         self._client.disconnect()
         self._client.loop_stop()
 
@@ -80,12 +86,16 @@ class Publisher:
 class Bridge(Node):
     def __init__(self, config, publisher):
         super().__init__("bridge")
-        self.publisher, self.near_limit = publisher, config["nearObstacleMeters"]
+        self.publisher, self.map_id, self.state_period = publisher, config["mapId"], config["statePeriodSeconds"]
+        self.beams = Laser(config["nearObstacleMeters"], config["tooCloseMarginMeters"])
+        self.deviation_limit = config["localizedDeviationMeters"]
         battery = config["battery"]
         self.battery = Battery(battery["initialPercent"], battery["idleDrainPerSecond"],
                                battery["movingDrainPerSecond"], battery["depletedAtPercent"])
-        self.odometer, self.missions = Odometer(config["odometerStepMeters"]), MissionTracker()
-        self.speed = self.near = self.depleted_mission = None
+        self.odometer, self.missions, self.order = Odometer(config["odometerStepMeters"]), MissionTracker(), Order()
+        self.velocity = self.laser = self.position = self.depleted_mission = self.pending_abort = None
+        self.localized = self.driving = False
+        self.state_id, self.state_at = None, -math.inf
         self.recovering = {}
         self.inputs = Inputs((ODOMETRY, SCAN, POSE, CONFIG), config["startTimeoutSeconds"],
                              config["inputTimeoutSeconds"], time.monotonic())
@@ -96,6 +106,7 @@ class Bridge(Node):
         self.create_subscription(Odometry, ODOMETRY, self.on_odometry, qos_profile_sensor_data)
         self.create_subscription(LaserScan, SCAN, self.on_scan, qos_profile_sensor_data)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", self.on_localization, latched)
         self.create_subscription(GoalStatusArray, f"{ACTION}/status", self.on_missions, latched)
         for action in config["recoveryActions"]:
             self.create_subscription(GoalStatusArray, f"/{action}/_action/status",
@@ -121,11 +132,21 @@ class Bridge(Node):
         self.inputs.seen(ODOMETRY, time.monotonic())
         position = message.pose.pose.position
         self.odometer.update(position.x, position.y, any(self.recovering.values()))
-        self.speed = message.twist.twist.linear.x
+        twist = message.twist.twist
+        self.velocity = {"vx": round(twist.linear.x, 3), "vy": round(twist.linear.y, 3),
+                         "omega": round(twist.angular.z, 3)}
+        driving = abs(twist.linear.x) > 0.01 or abs(twist.angular.z) > 0.02
+        if driving != self.driving:
+            self.driving = driving
+            self.publish_state()
 
     def on_scan(self, message):
         self.inputs.seen(SCAN, time.monotonic())
-        self.near = near_obstacle_ratio(message.ranges, message.range_min, self.near_limit)
+        self.laser = self.beams.update(message.ranges, message.range_min, message.range_max)
+
+    def on_localization(self, message):
+        covariance = message.pose.covariance  # 0 and 7 are the variances of x and y.
+        self.localized = math.sqrt(max(covariance[0], covariance[7])) <= self.deviation_limit
 
     def on_second(self):
         latest = None
@@ -136,22 +157,43 @@ class Bridge(Node):
                 self.inputs.seen(POSE, time.monotonic())
         if not self.inputs.ready(time.monotonic()):
             return
+        translation, rotation = latest.transform.translation, latest.transform.rotation
+        self.position = {"x": round(translation.x, 3), "y": round(translation.y, 3),
+                         "theta": heading(rotation.z, rotation.w), "mapId": self.map_id, "localized": self.localized}
         if not self.started:
             self.started = True
             self.publisher.start()
-        self.battery.tick(1.0, moving=abs(self.speed) > 0.01)
+        self.battery.tick(1.0, moving=abs(self.velocity["vx"]) > 0.01)
         self.check_battery()
-        transform = latest.transform
-        self.publisher.publish("telemetry", "telemetry", {
-            "pose": {"x": round(transform.translation.x, 3), "y": round(transform.translation.y, 3),
-                     "yaw": round(2 * math.atan2(transform.rotation.z, transform.rotation.w), 3)},
-            "odometer": round(self.odometer.total, 3),
-            "linearSpeed": round(self.speed, 3),
-            "batteryPercent": round(self.battery.level, 2),
-            "nearObstacleRatio": round(self.near, 3),
-            "missionId": self.missions.active,
-        })
+        if self.pending_abort and time.monotonic() - self.pending_abort[1] >= ABORT_REASON_SECONDS:
+            self.change_order(self.pending_abort[0], "aborted", "it did not say why in time")
+        if time.monotonic() - self.state_at >= self.state_period - 0.5:  # The timer is never exact.
+            self.publish_state()
+        # The same moment in both: that is how the API puts them together.
+        moment = datetime.now(timezone.utc)
+        self.publisher.publish("sensors", {"odometer": round(self.odometer.total, 3), "laser": self.laser}, moment)
+        self.publisher.publish("visualization", {
+            "referenceStateHeaderId": self.state_id,
+            "mobileRobotPosition": self.position,
+            "velocity": self.velocity,
+        }, moment)
         READY_FILE.touch()
+
+    def publish_state(self):
+        if not self.started:
+            return
+        message, _ = self.publisher.publish("state", {
+            **self.order.body(),
+            "mobileRobotPosition": self.position,
+            "velocity": self.velocity,
+            "driving": self.driving,
+            "actionStates": [],
+            "instantActionStates": [],
+            "powerSupply": {"stateOfCharge": round(self.battery.level, 2), "charging": False},
+            "operatingMode": "AUTOMATIC",  # The simulator has no manual mode and no emergency stop.
+            "safetyState": {"activeEmergencyStop": "NONE", "fieldViolation": False},
+        })
+        self.state_id, self.state_at = message["headerId"], time.monotonic()
 
     # Missions
 
@@ -165,18 +207,26 @@ class Bridge(Node):
             self.get_logger().info(f"mission {mission} {change}")
             if change == "aborted":
                 self.report_abort(mission)
-            elif change != "canceled":  # The contract has no event for it: missionId just becomes null.
-                self.publisher.publish("events", f"mission_{change}", {"missionId": mission})
+            else:
+                self.change_order(mission, change)
         self.check_battery()
 
+    def change_order(self, mission, change, reason=None):
+        if self.pending_abort and self.pending_abort[0] == mission:
+            self.pending_abort = None
+        if self.order.apply(mission, change, reason):
+            self.publish_state()
+
     def report_abort(self, mission):
+        """Asks for the reason first. Without an answer, on_second reports the abort anyway."""
+        self.pending_abort = (mission, time.monotonic())
         request = NavigateToPose.Impl.GetResultService.Request()
         request.goal_id.uuid = list(uuid.UUID(mission).bytes)
 
         def publish(future):
             result = future.result().result
             reason = abort_reason(result.error_code, getattr(result, "error_msg", ""), ERROR_NAMES)
-            self.publisher.publish("events", "mission_aborted", {"missionId": mission, "reason": reason})
+            self.change_order(mission, "aborted", reason)
 
         self.results.call_async(request).add_done_callback(publish)
 
@@ -184,7 +234,7 @@ class Bridge(Node):
         mission = self.missions.active
         if self.battery.depleted and mission and mission != self.depleted_mission:
             self.depleted_mission = mission
-            self.publisher.publish("events", "battery_depleted", {"missionId": mission})
+            self.change_order(mission, "depleted")
             self.cancel.call_async(CancelGoal.Request())  # An empty request cancels every goal.
 
     def on_set_parameters(self, parameters):
@@ -220,7 +270,7 @@ class Bridge(Node):
         self.values.update({key: value for key, value in values.items() if value is not None})
         if len(self.values) == len(self.observed) and self.values != self.published_config:
             self.published_config = dict(self.values)
-            self.publisher.publish("config", "config", config_payload(self.values))
+            self.publisher.publish("config", config_payload(self.values))
             self.inputs.seen(CONFIG, math.inf)  # Sent only when it changes: silence is normal.
 
 
@@ -235,8 +285,6 @@ def main():
     except InputLost as problem:
         sys.exit(f"bridge failed: {problem}")
     except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
-        pass
-    finally:
         publisher.close()
 
 
