@@ -1,8 +1,21 @@
 #!/usr/bin/env bash
-# Unit and contract tests. They need Docker but not the simulator.
+# Unit, contract and integration tests. They need Docker but not the simulator.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-docker compose --profile fake build -q fake-robot
-exec docker run --rm -v "$PWD:/repo:ro" -w /repo -e PYTHONDONTWRITEBYTECODE=1 \
-  -e PYTHONPATH=contract:bridge:fake-robot kuebiko-fake-robot:m1 \
-  sh -c 'for suite in contract bridge fake-robot; do python -m unittest discover -s $suite/tests || failed=1; done; exit ${failed:-0}'
+export COMPOSE_PROJECT_NAME=kuebiko-test # Apart from a running system, with a database of its own.
+cleanup() { docker compose --profile test down -v -t 1 >/dev/null 2>&1 || true; }
+cleanup
+trap cleanup EXIT
+docker compose --profile fake --profile test build -q fake-robot api-tests
+
+python_tests() {
+  docker run --rm -v "$PWD:/repo:ro" -w /repo -e PYTHONDONTWRITEBYTECODE=1 \
+    -e PYTHONPATH=contract:bridge:fake-robot kuebiko-fake-robot:m1 \
+    sh -c 'for suite in contract bridge fake-robot; do python -m unittest discover -s $suite/tests || failed=1; done; exit ${failed:-0}'
+}
+python_tests &
+python=$!
+failed=0
+docker compose --profile test run --rm -T api-tests || failed=1
+wait "$python" || failed=1
+exit "$failed"

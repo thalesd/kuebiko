@@ -17,6 +17,7 @@ and `message`, exactly as published. `status` and `config` come first because th
 scripts/record obstacle                             # record again, with its rosbag (see bags/); logs in logs/
 scripts/derive                                      # then rebuild the derived ones
 FIXTURE=battery docker compose --profile fake up    # play one
+curl http://127.0.0.1:5080/api/robots               # what the API makes of it
 ```
 
 Replaying moves the timestamps to now and replaces message and mission ids, keeping repeated ids repeated.

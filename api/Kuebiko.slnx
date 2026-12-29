@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Kuebiko.Api.Tests/Kuebiko.Api.Tests.csproj" />
+  <Project Path="Kuebiko.Api/Kuebiko.Api.csproj" />
+</Solution>

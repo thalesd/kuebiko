@@ -2,7 +2,7 @@ name: kuebiko
 
 services:
   broker:
-    profiles: [sim, fake]
+    profiles: [sim, fake, test]
     image: eclipse-mosquitto:2.1.4@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
     volumes:
       - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
@@ -10,6 +10,65 @@ services:
       test: [CMD, mosquitto_pub, -t, health, -m, ok]
       interval: 5s
       retries: 5
+
+  # The password protects nothing: the database is reachable only inside the compose network.
+  db:
+    profiles: [sim, fake, test]
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: kuebiko
+      POSTGRES_PASSWORD: kuebiko
+      POSTGRES_DB: kuebiko
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: while it is being initialized, the server answers only on the local socket.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, kuebiko]
+      interval: 2s
+      retries: 15
+
+  api:
+    profiles: [sim, fake]
+    image: kuebiko-api:m2
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      ConnectionStrings__Operations: Host=db;Database=kuebiko;Username=kuebiko;Password=kuebiko
+      Mqtt__Host: broker
+    # No login in this stage: do not expose it beyond this machine.
+    ports:
+      - 127.0.0.1:5080:8080
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/health]
+      interval: 2s
+      timeout: 4s
+      retries: 15
+    depends_on:
+      broker:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+
+  # Used by scripts/test.
+  api-tests:
+    profiles: [test]
+    image: kuebiko-api-tests:m2
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: test
+    environment:
+      FIXTURES: /fixtures
+      TEST_DATABASE: Host=db;Database=kuebiko;Username=kuebiko;Password=kuebiko
+      TEST_MQTT_HOST: broker
+    volumes:
+      - ./fixtures:/fixtures:ro
+    depends_on:
+      broker:
+        condition: service_healthy
+      db:
+        condition: service_healthy
 
   # Plays a recording: FIXTURE=battery docker compose --profile fake up
   fake-robot:
@@ -27,6 +86,8 @@ services:
       - ./fixtures:/fixtures:ro
     depends_on:
       broker:
+        condition: service_healthy
+      api: # Events published before it listens would be lost.
         condition: service_healthy
 
   bridge:
@@ -73,3 +134,6 @@ services:
       start_period: 40s
       retries: 3
     command: [bash, /opt/kuebiko/start.sh]
+
+volumes:
+  db:

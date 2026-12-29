@@ -134,6 +134,12 @@ Estados do robô: `Offline`, `Idle`, `Navigating`, `Stopped`.
 - `Offline`: Last Will recebido ou nenhuma telemetria por 10 s.
 - `Idle`: online e sem missão ativa.
 
+Regras do estado:
+
+- O movimento é medido com o `timestamp` das mensagens, e `Offline` com o horário de recebimento. Assim, uma diferença entre o relógio do robô e o da API não muda o estado.
+- O robô fica em `Stopped` depois de um abort ou do fim da bateria até começar outra missão.
+- Uma missão cancelada não gera evento: a API a dá por cancelada quando a telemetria traz `missionId` nulo ou de outra missão. O `mission_aborted` pode chegar depois dessa telemetria e, nesse caso, corrige o resultado.
+
 Regras do incidente:
 
 - Entrar em `Stopped` abre um incidente. Existe **no máximo um incidente aberto por robô**, garantido por índice único parcial no banco.
@@ -225,9 +231,9 @@ Cada marco é um PR ou uma sequência pequena de PRs.
 |---|---|---|
 | **M0. Prova do simulador** | Robô navegando em contêiner e três falhas feitas à mão | `docs/faults.md` descreve como reproduzir cada uma |
 | **M1. Contrato e bridge** | Mensagens no MQTT, schemas e gravações | As quatro gravações reais estão no repositório |
-| **M2. Ingestão e estado** | API, banco e estado do robô | A gravação `normal` termina sem incidente |
-| **M3. Incidente e diagnóstico** | Detecção, regras e evidências | Todas as gravações dão o resultado esperado |
-| **M4. Tela** | Visão geral e incidente ao vivo | Uma falha aparece sem recarregar a página |
+| **M2. Ingestão e estado** | API, banco e os quatro estados do robô. Tabelas de ingestão, `/api/robots`, `/api/robots/{id}` e `/health` | Com a gravação `normal`, o robô passa por `Idle`, `Navigating` e `Idle`, nunca por `Stopped`, e as missões e a telemetria ficam salvas no banco |
+| **M3. Incidente e diagnóstico** | Abertura e fechamento de incidentes, regras e evidências. Tabelas `incidents` e `incident_evidence` e rotas `/api/incidents` | Todas as gravações dão o resultado esperado |
+| **M4. Tela** | Hub SignalR, visão geral e incidente ao vivo | Uma falha aparece sem recarregar a página |
 | **M5. Medição** | Relatório, README e vídeo curto | Todos os critérios da seção 10 foram verificados |
 
 **M0 vem antes de qualquer código de produto.** Se uma falha não se reproduzir de forma confiável, trocar a falha nesse momento e atualizar esta spec.

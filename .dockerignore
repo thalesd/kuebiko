@@ -4,3 +4,5 @@ docs
 logs
 bags
 **/__pycache__
+**/bin
+**/obj

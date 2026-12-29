@@ -17,7 +17,7 @@ exec > >(tee "logs/$name.out") 2>&1
 
 remove() {
   docker rm -f "$COMPOSE_PROJECT_NAME" "$COMPOSE_PROJECT_NAME-bag" >/dev/null 2>&1 || true
-  docker compose --profile sim --profile fake down -t 5 >/dev/null 2>&1 || true
+  docker compose --profile sim --profile fake down -v -t 5 >/dev/null 2>&1 || true
 }
 finish() {
   docker compose --profile sim logs --no-color --timestamps > "logs/$name.log" 2>&1 || true
@@ -29,7 +29,7 @@ rm -rf "$bag" && mkdir -p "$bag"
 remove # An interrupted recording leaves containers behind, and a reused simulator is not a fresh one.
 trap finish EXIT
 
-docker compose --profile sim up -d --wait
+docker compose --profile sim up -d --wait bridge # And what it depends on. Recording does not need the API.
 docker compose run -T --no-deps --name "$COMPOSE_PROJECT_NAME" fake-robot python record.py > "$partial" &
 recorder=$!
 ros() { docker compose exec -T sim bash -c 'source /opt/ros/jazzy/setup.bash && exec python3 /opt/kuebiko/"$@"' _ "$@"; }
