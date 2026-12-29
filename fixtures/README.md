@@ -1,0 +1,22 @@
+# Recordings
+
+One JSON object per line: `offsetMs` since the recording started, `channel` (last part of the MQTT topic)
+and `message`, exactly as published. `status` and `config` come first because they are retained.
+
+| File | Origin | Story after a first successful mission |
+|---|---|---|
+| `normal` | Simulator | A second successful mission |
+| `battery` | Simulator | Battery runs out, mission canceled; then a successful mission |
+| `obstacle` | Simulator | Boxes around the robot, mission aborted; removed, then a successful mission |
+| `config` | Simulator | `robot_radius` set to 1.0 m, mission aborted; restored, then a successful mission |
+| `config_and_obstacle` | Derived from `obstacle` | Both faults in the same mission |
+| `disconnect` | Derived from `normal` | Connection lost during the second mission |
+| `duplicate_messages` | Derived from `battery` | Every message delivered twice |
+
+```bash
+scripts/record obstacle                             # record again, from a fresh simulator (logs in logs/)
+scripts/derive                                      # then rebuild the derived ones
+FIXTURE=battery docker compose --profile fake up    # play one
+```
+
+Replaying moves the timestamps to now and replaces message and mission ids, keeping repeated ids repeated.

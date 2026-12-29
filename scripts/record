@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Record a fixture from a fresh simulator: scripts/record <normal|battery|obstacle|config>
+# Leaves logs/<name>.out (what this script did) and logs/<name>.log (every container).
+# Story: one successful mission, one mission with the fault, the fault undone, one successful mission.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+name=$1
+case $name in normal|battery|obstacle|config) ;; *) echo "unknown recording: $name" >&2; exit 2 ;; esac
+export COMPOSE_PROJECT_NAME="record-$name"
+partial=$(mktemp)
+mkdir -p logs
+exec > >(tee "logs/$name.out") 2>&1
+
+remove() {
+  docker rm -f "$COMPOSE_PROJECT_NAME" >/dev/null 2>&1 || true
+  docker compose --profile sim --profile fake down -t 5 >/dev/null 2>&1 || true
+}
+finish() {
+  docker compose --profile sim logs --no-color --timestamps > "logs/$name.log" 2>&1 || true
+  remove
+  rm -f "$partial"
+}
+remove # An interrupted recording leaves containers behind, and a reused simulator is not a fresh one.
+trap finish EXIT
+
+docker compose --profile sim up -d --wait
+docker compose run -T --no-deps --name "$COMPOSE_PROJECT_NAME" fake-robot python record.py > "$partial" &
+recorder=$!
+
+expect() { # <outcome> <probe arguments>
+  local outcome=$1 result; shift
+  result=$(scripts/probe "$@" | tail -1); echo "$result"
+  grep -q "\"outcome\": \"$outcome\"" <<< "$result" || { echo "expected $outcome" >&2; exit 1; }
+}
+sleep 3
+kill -0 "$recorder" 2>/dev/null || { echo "the recorder is not running" >&2; exit 1; }
+expect succeeded -- 0.0 2.0
+case $name in
+  normal) ;;
+  battery) expect canceled --fault 'battery on' -- -2.0 -0.5; scripts/fault battery off ;;
+  *) expect aborted --fault "$name on" -- -2.0 -0.5; scripts/fault "$name" off ;;
+esac
+sleep 2
+expect succeeded -- -2.0 -0.5
+sleep 3
+docker stop "$COMPOSE_PROJECT_NAME" >/dev/null
+wait "$recorder"
+cp "$partial" "fixtures/$name.jsonl"
+wc -l "fixtures/$name.jsonl"

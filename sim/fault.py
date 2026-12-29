@@ -7,7 +7,6 @@ import sys
 import time
 
 import rclpy
-from action_msgs.srv import CancelGoal
 from gz.msgs10.boolean_pb2 import Boolean
 from gz.msgs10.entity_factory_pb2 import EntityFactory
 from gz.msgs10.entity_pb2 import Entity
@@ -101,16 +100,18 @@ class Faults(Node):
         value = ParameterValue(type=ParameterType.PARAMETER_DOUBLE,
                                double_value=radius if on else DEFAULT_RADIUS)
         for costmap in COSTMAPS:
-            request = SetParameters.Request(parameters=[Parameter(name="robot_radius", value=value)])
-            result = self.call(SetParameters, f"{costmap}/set_parameters", request).results[0]
-            if not result.successful:
-                raise RuntimeError(f"{costmap}: {result.reason}")
+            self.set_parameter(costmap, "robot_radius", value)
+
+    def set_parameter(self, node, name, value):
+        request = SetParameters.Request(parameters=[Parameter(name=name, value=value)])
+        result = self.call(SetParameters, f"{node}/set_parameters", request).results[0]
+        if not result.successful:
+            raise RuntimeError(f"{node}: {result.reason}")
 
     def battery(self, on):
-        """Only the robot's reaction (cancel the mission). The battery level belongs to the bridge."""
-        if on:
-            # A request with no goal id and no timestamp cancels every goal.
-            self.call(CancelGoal, "/navigate_to_pose/_action/cancel_goal", CancelGoal.Request())
+        """The bridge simulates the battery and cancels the mission when it runs out."""
+        value = ParameterValue(type=ParameterType.PARAMETER_DOUBLE, double_value=3.0 if on else 100.0)
+        self.set_parameter("/bridge", "battery_percent", value)
 
 
 def main():

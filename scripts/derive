@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Rebuild the derived fixtures (config_and_obstacle, disconnect, duplicate_messages) from the recorded ones.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+docker compose --profile fake build -q fake-robot
+exec docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo -e PYTHONDONTWRITEBYTECODE=1 \
+  -e PYTHONPATH=contract:bridge cyber-gaia-fake-robot:m1 python fixtures/derive.py

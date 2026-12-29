@@ -34,6 +34,7 @@ fake-robot (sem ROS) -------+           SignalR
 | `sim` | ROS 2 Jazzy, Nav2, TurtleBot3, Gazebo sem interface | Simular o robô e a navegação |
 | `bridge` | Python, rclpy, paho-mqtt | Traduzir ROS para o contrato MQTT |
 | `fake-robot` | Python, sem ROS | Reproduzir mensagens gravadas no mesmo contrato |
+| `scripts/probe` | Python, rclpy | Enviar as missões ao Nav2; nenhum componente do produto faz isso |
 | `broker` | Mosquitto | Transporte MQTT |
 | `api` | .NET 10, MQTTnet, EF Core, SignalR | Ingestão, detecção, diagnóstico, consulta |
 | `db` | PostgreSQL | Persistência |
@@ -64,6 +65,8 @@ Envelope de toda mensagem:
 
 `timestamp` é o relógio real em UTC, não o tempo do simulador.
 
+`type` é `telemetry`, `config`, `status` ou, no tópico `events`, o nome do evento. O payload de `status` é `{ "status": "online" }` ou `{ "status": "offline" }`. Os schemas em `contract/schemas/` são a definição exata.
+
 | Tópico | QoS | Retida | Quando |
 |---|---|---|---|
 | `robots/{id}/telemetry` | 0 | não | 1 vez por segundo |
@@ -78,6 +81,7 @@ O status `offline` do Last Will é publicado pelo broker com um envelope montado
 ```json
 {
   "pose": { "x": 1.20, "y": -0.45, "yaw": 0.31 },
+  "odometer": 14.35,
   "linearSpeed": 0.18,
   "batteryPercent": 76.5,
   "nearObstacleRatio": 0.12,
@@ -85,7 +89,11 @@ O status `offline` do Last Will é publicado pelo broker com um envelope montado
 }
 ```
 
-`nearObstacleRatio` é a fração das leituras válidas do laser abaixo de 1,0 m.
+`nearObstacleRatio` é a fração das leituras válidas do laser abaixo de 1,0 m. Uma leitura `inf` (nada no alcance) é válida e distante.
+
+`odometer` é a distância percorrida em metros, medida pela odometria, **sem contar as manobras de recuperação** do Nav2 (girar, recuar). Só aumenta, exceto quando o `bridge` reinicia e ele volta a zero. O movimento é medido por ele, e não por `pose`: com o robô cercado, a localização deriva e a pose muda com o robô parado (ver `docs/faults.md`).
+
+`missionId` é o UUID que o Nav2 dá à missão. Fica `null` quando não há missão ativa.
 
 **Events**: `mission_started`, `mission_succeeded`, `mission_aborted`, `battery_depleted`. Todos levam `missionId`; `mission_aborted` leva também `reason`, com o texto disponível no Nav2.
 
@@ -122,14 +130,14 @@ Os valores exatos (tamanho das caixas, raio) devem ser definidos no marco M0, po
 Estados do robô: `Offline`, `Idle`, `Navigating`, `Stopped`.
 
 - `Navigating`: há missão ativa e o robô se move.
-- `Stopped`: a missão foi abortada, a bateria acabou, ou há missão ativa e deslocamento menor que 0,10 m em 15 s.
+- `Stopped`: a missão foi abortada, a bateria acabou, ou há missão ativa e o `odometer` avançou menos de 0,10 m em 15 s.
 - `Offline`: Last Will recebido ou nenhuma telemetria por 10 s.
 - `Idle`: online e sem missão ativa.
 
 Regras do incidente:
 
 - Entrar em `Stopped` abre um incidente. Existe **no máximo um incidente aberto por robô**, garantido por índice único parcial no banco.
-- `stoppedAt` é o momento do último movimento, não o da detecção.
+- `stoppedAt` é o momento do último avanço do `odometer`, não o da detecção. Manobras de recuperação não contam como movimento.
 - O incidente fecha quando uma missão nova avança 0,5 m ou termina com sucesso.
 - `downtime = resolvedAt - stoppedAt`. Essa é a métrica de negócio do projeto.
 - `Offline` durante um incidente não o fecha.
@@ -142,11 +150,13 @@ Os limites numéricos ficam em configuração, com esses valores como padrão.
 
 O resultado contém `cause`, `evidence[]` e `ruleVersion`.
 
+O diagnóstico é feito ao abrir o incidente e **refeito quando a missão aborta**. Um incidente aberto por falta de movimento costuma nascer `unknown` e receber a causa no abort, que pode vir 40 s depois.
+
 | Causa | Condição |
 |---|---|
 | `battery_depleted` | Evento `battery_depleted` ou bateria em 5% ou menos na parada |
 | `configuration` | Missão abortada **e** alguma chave observada mudou desde a última missão com sucesso |
-| `obstacle` | Missão abortada **e** `nearObstacleRatio` de 0,8 ou mais na parada |
+| `obstacle` | Missão abortada **e** `nearObstacleRatio` de 0,8 ou mais na última telemetria antes do abort |
 | `unknown` | Nenhuma condição ou mais de uma atendida |
 
 - Se mais de uma condição for atendida, a causa é `unknown` e a tela lista todas as candidatas com suas evidências.

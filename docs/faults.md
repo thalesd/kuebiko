@@ -30,10 +30,9 @@ succeeds at once. `--trace` prints one line per second.
 |---|---|---|
 | `obstacle` | Creates a ring of eight boxes, 0.5 m high, 0.60 m from the robot | Removes the ring |
 | `config` | Sets `robot_radius` to 1.0 m in the local and global costmaps | Restores 0.22 m |
-| `battery` | Cancels the mission | Nothing |
+| `battery` | Sets the simulated level to 3%; the bridge then emits `battery_depleted` and cancels the mission | Sets it to 100% |
 
-`battery` covers only the robot's reaction. The simulated level (3%) and the `battery_depleted` event
-belong to the bridge, in M1.
+In the M0 runs below, `battery` only canceled the mission: the simulated battery arrived with the bridge, in M1.
 
 ## Results with these values
 
@@ -70,7 +69,10 @@ This is a check that the faults repeat, not the 10-run acceptance measurement of
 - **Laser readings of `inf`** did not matter in the runs with the final values: the room is closed and the laser
   reaches 20 m. They appeared in two early runs with square cages, unexplained.
 
-## Known problem
+## Known problems
+
+Nav2 waited only 20 ms for its own components, so on a busy machine a healthy mission could abort within
+seconds, with error code 0. It happened once while recording for M1. `sim/start.sh` now sets 1 s.
 
 Nav2 can fail to start if a node takes over 2 s to configure, and it does not retry. It happened once, with
 three simulators starting at the same moment. The container then shows as `unhealthy` and `up --wait` fails;

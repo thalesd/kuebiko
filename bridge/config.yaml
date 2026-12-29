@@ -1,0 +1,20 @@
+nearObstacleMeters: 1.0
+odometerStepMeters: 0.05
+
+battery:
+  initialPercent: 100.0
+  depletedAtPercent: 5.0
+  idleDrainPerSecond: 0.005
+  movingDrainPerSecond: 0.05
+
+# Nav2 actions that move the robot without advancing the mission.
+recoveryActions: [spin, backup, drive_on_heading]
+
+# Published name: ROS node and parameter.
+observedConfig:
+  local_costmap.robot_radius: [/local_costmap/local_costmap, robot_radius]
+  local_costmap.inflation_radius: [/local_costmap/local_costmap, inflation_layer.inflation_radius]
+  global_costmap.robot_radius: [/global_costmap/global_costmap, robot_radius]
+  global_costmap.inflation_radius: [/global_costmap/global_costmap, inflation_layer.inflation_radius]
+  controller.max_speed: [/controller_server, FollowPath.vx_max]
+  planner.tolerance: [/planner_server, GridBased.tolerance]
