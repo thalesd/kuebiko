@@ -13,6 +13,38 @@ def near_obstacle_ratio(ranges, range_min, near):
     return sum(r < near for r in valid) / len(valid) if valid else 0.0
 
 
+class InputLost(Exception):
+    """Something the bridge depends on is gone. What it would publish from now on could be false."""
+
+
+class Inputs:
+    """Checks that everything the bridge depends on arrives, and keeps arriving."""
+
+    def __init__(self, names, start_timeout, timeout, now):
+        self._seen = dict.fromkeys(names)
+        self._start_timeout, self._timeout, self._started = start_timeout, timeout, now
+        self._clock = None
+
+    def seen(self, name, now):
+        self._seen[name] = now
+
+    def clock(self, stamp):
+        """The simulated time goes back to zero with the simulator, and TF ignores data from the past."""
+        if self._clock is not None and stamp < self._clock - 1:
+            raise InputLost(f"the simulated clock went back from {self._clock:.1f} s to {stamp:.1f} s")
+        self._clock = stamp
+
+    def ready(self, now):
+        """False while still waiting for the first data."""
+        if missing := [name for name, at in self._seen.items() if at is None]:
+            if now - self._started >= self._start_timeout:
+                raise InputLost(f"never received in {self._start_timeout} s: {', '.join(missing)}")
+            return False
+        if silent := [name for name, at in self._seen.items() if now - at >= self._timeout]:
+            raise InputLost(f"nothing new for {self._timeout} s: {', '.join(silent)}")
+        return True
+
+
 class Odometer:
     """Distance driven, without recovery maneuvers.
 

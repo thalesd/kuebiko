@@ -117,6 +117,7 @@ services:
       additional_contexts:
         sim: service:sim
     init: true
+    restart: on-failure # It fails when the simulator stops or restarts, and starts again from a clean state.
     environment:
       MQTT_HOST: broker
       ROBOT_ID: tb3-01

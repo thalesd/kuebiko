@@ -3,6 +3,8 @@
 import math
 import os
 import signal
+import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -23,10 +25,12 @@ from sensor_msgs.msg import LaserScan
 from tf2_ros import Buffer, TransformListener
 
 from contract import CHANNELS, encode, envelope, topic
-from logic import Battery, MissionTracker, Odometer, abort_reason, config_payload, near_obstacle_ratio
+from logic import (Battery, InputLost, Inputs, MissionTracker, Odometer, abort_reason, config_payload,
+                   near_obstacle_ratio)
 
 READY_FILE = Path("/tmp/ready")
 ACTION = "/navigate_to_pose/_action"
+ODOMETRY, SCAN, POSE, CONFIG = "/odom", "/scan", "the transform from map to base_link", "the Nav2 parameters"
 ERROR_NAMES = {
     getattr(action.Result, name): name
     for action in (ComputePathToPose, FollowPath)
@@ -46,6 +50,9 @@ class Publisher:
         self._client.on_pre_connect = lambda *_: self._renew_will()
         self._client.on_connect = lambda *_: self._announce("online")
         self._client.connect_async(host, port, keepalive=5)
+
+    def start(self):
+        """Connecting announces the robot as online. What was published before this is sent then."""
         self._client.loop_start()
 
     def _status(self, status):
@@ -80,11 +87,14 @@ class Bridge(Node):
         self.odometer, self.missions = Odometer(config["odometerStepMeters"]), MissionTracker()
         self.speed = self.near = self.depleted_mission = None
         self.recovering = {}
+        self.inputs = Inputs((ODOMETRY, SCAN, POSE, CONFIG), config["startTimeoutSeconds"],
+                             config["inputTimeoutSeconds"], time.monotonic())
+        self.pose_stamp, self.started = None, False
 
         self.tf = Buffer()
         self.listener = TransformListener(self.tf, self)
-        self.create_subscription(Odometry, "/odom", self.on_odometry, qos_profile_sensor_data)
-        self.create_subscription(LaserScan, "/scan", self.on_scan, qos_profile_sensor_data)
+        self.create_subscription(Odometry, ODOMETRY, self.on_odometry, qos_profile_sensor_data)
+        self.create_subscription(LaserScan, SCAN, self.on_scan, qos_profile_sensor_data)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(GoalStatusArray, f"{ACTION}/status", self.on_missions, latched)
         for action in config["recoveryActions"]:
@@ -107,19 +117,31 @@ class Bridge(Node):
     # Sensors
 
     def on_odometry(self, message):
+        self.inputs.clock(Time.from_msg(message.header.stamp).nanoseconds / 1e9)
+        self.inputs.seen(ODOMETRY, time.monotonic())
         position = message.pose.pose.position
         self.odometer.update(position.x, position.y, any(self.recovering.values()))
         self.speed = message.twist.twist.linear.x
 
     def on_scan(self, message):
+        self.inputs.seen(SCAN, time.monotonic())
         self.near = near_obstacle_ratio(message.ranges, message.range_min, self.near_limit)
 
     def on_second(self):
-        if self.speed is None or self.near is None or not self.tf.can_transform("map", "base_link", Time()):
+        latest = None
+        if self.tf.can_transform("map", "base_link", Time()):
+            latest = self.tf.lookup_transform("map", "base_link", Time())
+            if latest.header.stamp != self.pose_stamp:  # TF keeps answering with the last one it accepted.
+                self.pose_stamp = latest.header.stamp
+                self.inputs.seen(POSE, time.monotonic())
+        if not self.inputs.ready(time.monotonic()):
             return
+        if not self.started:
+            self.started = True
+            self.publisher.start()
         self.battery.tick(1.0, moving=abs(self.speed) > 0.01)
         self.check_battery()
-        transform = self.tf.lookup_transform("map", "base_link", Time()).transform
+        transform = latest.transform
         self.publisher.publish("telemetry", "telemetry", {
             "pose": {"x": round(transform.translation.x, 3), "y": round(transform.translation.y, 3),
                      "yaw": round(2 * math.atan2(transform.rotation.z, transform.rotation.w), 3)},
@@ -199,6 +221,7 @@ class Bridge(Node):
         if len(self.values) == len(self.observed) and self.values != self.published_config:
             self.published_config = dict(self.values)
             self.publisher.publish("config", "config", config_payload(self.values))
+            self.inputs.seen(CONFIG, math.inf)  # Sent only when it changes: silence is normal.
 
 
 def main():
@@ -209,6 +232,8 @@ def main():
     publisher = Publisher(os.environ["ROBOT_ID"], os.environ["MQTT_HOST"], int(os.environ.get("MQTT_PORT", 1883)))
     try:
         rclpy.spin(Bridge(config, publisher))
+    except InputLost as problem:
+        sys.exit(f"bridge failed: {problem}")
     except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
     finally:

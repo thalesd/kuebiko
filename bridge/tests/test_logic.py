@@ -1,7 +1,8 @@
 import math
 import unittest
 
-from logic import Battery, MissionTracker, Odometer, abort_reason, config_payload, near_obstacle_ratio
+from logic import (Battery, InputLost, Inputs, MissionTracker, Odometer, abort_reason, config_payload,
+                   near_obstacle_ratio)
 
 ACCEPTED, EXECUTING, CANCELING, SUCCEEDED, CANCELED, ABORTED = 1, 2, 3, 4, 5, 6
 
@@ -21,6 +22,42 @@ class NearObstacleRatioTest(unittest.TestCase):
 
     def test_no_valid_reading(self):
         self.assertEqual(0.0, self.ratio(math.nan))
+
+
+class InputsTest(unittest.TestCase):
+    def setUp(self):
+        self.inputs = Inputs(("odom", "scan"), start_timeout=60, timeout=5, now=100)
+
+    def test_waits_for_every_input(self):
+        self.inputs.seen("odom", 101)
+        self.assertFalse(self.inputs.ready(101))
+        self.inputs.seen("scan", 102)
+        self.assertTrue(self.inputs.ready(102))
+
+    def test_fails_when_an_input_never_arrives(self):
+        self.inputs.seen("odom", 159)
+        self.assertFalse(self.inputs.ready(159.9))
+        with self.assertRaisesRegex(InputLost, "never received in 60 s: scan$"):
+            self.inputs.ready(160)
+
+    def test_fails_when_one_input_stops(self):
+        self.inputs.seen("odom", 101)
+        self.inputs.seen("scan", 101)
+        self.inputs.seen("odom", 106)
+        self.assertTrue(self.inputs.ready(105.9))
+        with self.assertRaisesRegex(InputLost, "nothing new for 5 s: scan$"):
+            self.inputs.ready(106)
+
+    def test_an_input_can_be_needed_only_once(self):
+        self.inputs.seen("odom", math.inf)
+        self.inputs.seen("scan", 1000)
+        self.assertTrue(self.inputs.ready(1000))
+
+    def test_fails_when_the_clock_goes_back(self):
+        self.inputs.clock(707.0)
+        self.inputs.clock(706.9)  # Out of order, not a restart.
+        with self.assertRaisesRegex(InputLost, "went back from 706.9 s to 0.0 s"):
+            self.inputs.clock(0.036)
 
 
 class OdometerTest(unittest.TestCase):

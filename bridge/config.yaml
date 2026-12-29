@@ -1,6 +1,10 @@
 nearObstacleMeters: 1.0
 odometerStepMeters: 0.05
 
+# The bridge fails when an input takes longer than this. Starting includes waiting for the simulator.
+startTimeoutSeconds: 60
+inputTimeoutSeconds: 5
+
 battery:
   initialPercent: 100.0
   depletedAtPercent: 5.0
