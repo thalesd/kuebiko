@@ -1,0 +1,1519 @@
+{
+  "scenario": "obstacle",
+  "date": "2026-12-29T03:42:31.410Z",
+  "gitCommit": "24cdfbdf372f07fdc51313d7bd53eec8d436d21c",
+  "gitDirty": false,
+  "images": {
+    "api": "sha256:f16d55a09e1a96c90d0f0f58a4a09e579a7e10e52f191ec758cf30d93e4e5fc9",
+    "bridge": "sha256:69eb93badede61240c1786a39d84ead0edcab08212035bbe03fbfde2c680df21",
+    "broker": "sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4",
+    "db": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+    "sim": "sha256:957241206630aa2cacafafbeff2023b00927ba52c144b94e4939e089af71b339"
+  },
+  "imagesBuilt": true,
+  "cpuCount": 12,
+  "runsRequested": 10,
+  "simulatorRestarts": 0,
+  "interrupted": false,
+  "runs": [
+    {
+      "number": 1,
+      "startedAt": "2026-12-29T03:43:00.984Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "reference",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:43:00.984Z",
+          "endedAt": "2026-12-29T03:43:19.897Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.52,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 13.75,
+            "fault_s": null,
+            "last_move_s": [
+              13.33,
+              13.33
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.37,
+            "near_end_all": 0.37,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.17,
+              1.91
+            ]
+          }
+        },
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:43:21.948Z",
+          "endedAt": "2026-12-29T03:43:56.593Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.63,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:43:32.723Z",
+            "confirmedAt": "2026-12-29T03:43:32.861Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 29.71,
+            "fault_s": 9.05,
+            "last_move_s": [
+              13.18,
+              3.7
+            ],
+            "still_rule_s": [
+              28.26,
+              18.76
+            ],
+            "recoveries": 16,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 1.0,
+            "near_end_all": 1.0,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -0.96,
+              1.87
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:44:04.393Z",
+          "endedAt": "2026-12-29T03:44:21.057Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.91,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 12.92,
+            "fault_s": null,
+            "last_move_s": [
+              10.86,
+              11.07
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.38,
+            "near_end_all": 0.38,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.9,
+              -0.46
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "a8ab429f-f954-434b-967c-0a5a61c71188",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:43:34.361+00:00",
+          "openedAt": "2026-12-29T03:43:46.363357+00:00",
+          "resolvedAt": "2026-12-29T03:44:13.361+00:00",
+          "downtimeSeconds": 39,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "1",
+              "at": "2026-12-29T03:43:55.361+00:00",
+              "messageId": "a55f8a7d-bd6f-4d8a-b804-90bd85383c7a"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "493ce5f9-4a77-499d-9502-b0bb83c1d17f",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:43:56.224+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 12.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:44:01.945Z",
+        "confirmedAt": "2026-12-29T03:44:02.048Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:44:28.265Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 2,
+      "startedAt": "2026-12-29T03:44:28.281Z",
+      "referenceFromRun": 1,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:44:28.286Z",
+          "endedAt": "2026-12-29T03:45:04.249Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 1.72,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:44:40.348Z",
+            "confirmedAt": "2026-12-29T03:44:40.480Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 31.31,
+            "fault_s": 10.7,
+            "last_move_s": [
+              24.71,
+              8.64
+            ],
+            "still_rule_s": [
+              null,
+              23.67
+            ],
+            "recoveries": 16,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 1.0,
+            "near_end_all": 1.0,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -1.56,
+              1.51
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:45:12.173Z",
+          "endedAt": "2026-12-29T03:45:32.211Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 4.18,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 15.64,
+            "fault_s": null,
+            "last_move_s": [
+              15.23,
+              15.23
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.18,
+              1.85
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "b76f478d-e732-4e90-86e4-a58445d4731a",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:44:41.362+00:00",
+          "openedAt": "2026-12-29T03:44:57.362963+00:00",
+          "resolvedAt": "2026-12-29T03:45:17.361+00:00",
+          "downtimeSeconds": 35.999,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "1",
+              "at": "2026-12-29T03:45:03.361+00:00",
+              "messageId": "6479e8d6-fff5-4b1e-b0a2-93e97af296f9"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "42c1f18a-3886-4256-ba1c-0270ccfdd05f",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:45:03.85+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 16.001,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:45:09.741Z",
+        "confirmedAt": "2026-12-29T03:45:09.844Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:45:39.424Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 3,
+      "startedAt": "2026-12-29T03:45:39.439Z",
+      "referenceFromRun": 2,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:45:39.447Z",
+          "endedAt": "2026-12-29T03:46:13.028Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.63,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:45:49.161Z",
+            "confirmedAt": "2026-12-29T03:45:49.294Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 29.0,
+            "fault_s": 8.43,
+            "last_move_s": [
+              19.34,
+              19.34
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 16,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 1.0,
+            "near_end_all": 1.0,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -1.17,
+              1.99
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:46:21.180Z",
+          "endedAt": "2026-12-29T03:46:53.864Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.98,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 28.19,
+            "fault_s": null,
+            "last_move_s": [
+              26.51,
+              26.51
+            ],
+            "still_rule_s": [
+              null,
+              15.2
+            ],
+            "recoveries": 13,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.39,
+            "near_end_all": 0.39,
+            "near_max_before_hits": 0.53,
+            "near_max_before_all": 0.53,
+            "end_pose": [
+              -1.87,
+              -0.47
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "d65a7bdb-f077-4a44-81e0-68cd57f1b3cb",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:45:50.362+00:00",
+          "openedAt": "2026-12-29T03:46:03.363092+00:00",
+          "resolvedAt": "2026-12-29T03:46:46.361+00:00",
+          "downtimeSeconds": 55.999,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "0.983",
+              "at": "2026-12-29T03:46:12.362+00:00",
+              "messageId": "7080bd8a-776f-40fc-8e08-f2aeb741474d"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "4399f8a8-d9f6-425f-ba8e-f55785910800",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:46:12.571+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 13.001,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:46:18.667Z",
+        "confirmedAt": "2026-12-29T03:46:18.770Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:47:01.952Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 4,
+      "startedAt": "2026-12-29T03:47:01.969Z",
+      "referenceFromRun": 3,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:47:01.974Z",
+          "endedAt": "2026-12-29T03:47:37.515Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 1.75,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:47:13.820Z",
+            "confirmedAt": "2026-12-29T03:47:13.960Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 31.04,
+            "fault_s": 10.46,
+            "last_move_s": [
+              23.84,
+              8.84
+            ],
+            "still_rule_s": [
+              null,
+              24.05
+            ],
+            "recoveries": 16,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 1.0,
+            "near_end_all": 1.0,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -1.57,
+              1.51
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:47:45.446Z",
+          "endedAt": "2026-12-29T03:48:05.468Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 4.33,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 16.28,
+            "fault_s": null,
+            "last_move_s": [
+              15.85,
+              15.85
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 1,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.13,
+              1.87
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "0027b95b-1cb1-45d8-8b60-f9ea30c0b378",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:47:15.361+00:00",
+          "openedAt": "2026-12-29T03:47:29.363735+00:00",
+          "resolvedAt": "2026-12-29T03:47:51.361+00:00",
+          "downtimeSeconds": 36,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "1",
+              "at": "2026-12-29T03:47:36.361+00:00",
+              "messageId": "8ba0c212-2614-4e67-ba94-1fa63777cdee"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "a8934b14-f16e-4761-9db6-13e0102b043f",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:47:37.123+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 14.003,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:47:42.983Z",
+        "confirmedAt": "2026-12-29T03:47:43.089Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:48:13.553Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 5,
+      "startedAt": "2026-12-29T03:48:13.572Z",
+      "referenceFromRun": 4,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:48:13.578Z",
+          "endedAt": "2026-12-29T03:48:50.166Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 2.0,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:48:27.134Z",
+            "confirmedAt": "2026-12-29T03:48:27.263Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 31.88,
+            "fault_s": 11.97,
+            "last_move_s": [
+              25.33,
+              10.31
+            ],
+            "still_rule_s": [
+              null,
+              25.33
+            ],
+            "recoveries": 16,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 1.0,
+            "near_end_all": 1.0,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -1.67,
+              1.36
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:48:58.275Z",
+          "endedAt": "2026-12-29T03:49:16.123Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 1.81,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 13.38,
+            "fault_s": null,
+            "last_move_s": [
+              11.76,
+              11.55
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.39,
+            "near_end_all": 0.39,
+            "near_max_before_hits": 0.41,
+            "near_max_before_all": 0.41,
+            "end_pose": [
+              -1.87,
+              -0.48
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "457f6249-d963-42e5-93b9-712e3f346b4d",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:48:28.361+00:00",
+          "openedAt": "2026-12-29T03:48:43.363243+00:00",
+          "resolvedAt": "2026-12-29T03:49:06.361+00:00",
+          "downtimeSeconds": 38,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "1",
+              "at": "2026-12-29T03:48:49.362+00:00",
+              "messageId": "224bce75-51c3-4591-8a13-f5cabb179b78"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "5a6b0735-9d0d-431b-9afc-5206adcb4160",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:48:49.826+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:48:55.835Z",
+        "confirmedAt": "2026-12-29T03:48:55.940Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:49:23.351Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 6,
+      "startedAt": "2026-12-29T03:49:23.367Z",
+      "referenceFromRun": 5,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:49:23.372Z",
+          "endedAt": "2026-12-29T03:50:01.966Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 1.6,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:49:35.732Z",
+            "confirmedAt": "2026-12-29T03:49:35.860Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 34.02,
+            "fault_s": 10.92,
+            "last_move_s": [
+              23.29,
+              23.29
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 16,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.99,
+            "near_end_all": 0.99,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -1.4,
+              1.18
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:50:09.971Z",
+          "endedAt": "2026-12-29T03:50:38.704Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.0,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "aborted",
+            "ended_s": 24.22,
+            "fault_s": null,
+            "last_move_s": [
+              11.49,
+              0.0
+            ],
+            "still_rule_s": [
+              18.88,
+              15.19
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.4,
+            "near_max_before_all": 0.4,
+            "end_pose": [
+              -1.38,
+              1.02
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "db837327-2262-430c-bac0-78329831aa83",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:49:37.361+00:00",
+          "openedAt": "2026-12-29T03:49:52.36285+00:00",
+          "resolvedAt": null,
+          "downtimeSeconds": null,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "0.997",
+              "at": "2026-12-29T03:50:01.362+00:00",
+              "messageId": "d768000f-3faf-40ba-a273-770d519e93dd"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "4f2f0fb6-601f-4aea-93d4-4da98df1f621",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:50:01.544+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:50:07.531Z",
+        "confirmedAt": "2026-12-29T03:50:07.635Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:50:57.036Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": false,
+      "problems": [
+        "recovery mission: aborted instead of succeeded",
+        "incident db837327-2262-430c-bac0-78329831aa83 was not resolved"
+      ]
+    },
+    {
+      "number": 7,
+      "startedAt": "2026-12-29T03:50:57.054Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "reference",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:50:57.054Z",
+          "endedAt": "2026-12-29T03:51:37.705Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.14,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 36.13,
+            "fault_s": null,
+            "last_move_s": [
+              35.51,
+              35.71
+            ],
+            "still_rule_s": [
+              15.2,
+              15.2
+            ],
+            "recoveries": 20,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.2,
+              1.83
+            ]
+          }
+        },
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:51:39.739Z",
+          "endedAt": "2026-12-29T03:52:17.471Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 2.15,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:51:53.620Z",
+            "confirmedAt": "2026-12-29T03:51:53.757Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 33.12,
+            "fault_s": 12.55,
+            "last_move_s": [
+              27.14,
+              10.88
+            ],
+            "still_rule_s": [
+              null,
+              25.91
+            ],
+            "recoveries": 16,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 1.0,
+            "near_end_all": 1.0,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -1.71,
+              1.3
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:52:25.209Z",
+          "endedAt": "2026-12-29T03:52:39.296Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 1.54,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 9.48,
+            "fault_s": null,
+            "last_move_s": [
+              7.81,
+              7.6
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.44,
+            "near_max_before_all": 0.44,
+            "end_pose": [
+              -1.88,
+              -0.48
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "31d8ab10-007d-47b2-bf91-e4b99a561826",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:51:55.362+00:00",
+          "openedAt": "2026-12-29T03:52:09.363294+00:00",
+          "resolvedAt": "2026-12-29T03:52:35.361+00:00",
+          "downtimeSeconds": 39.999,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "1",
+              "at": "2026-12-29T03:52:16.362+00:00",
+              "messageId": "95c0f603-5f88-4fcb-932c-4641d3d7b328"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "a7d2c501-5188-4418-8368-0012fe71c95d",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:52:16.977+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 14.001,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:52:22.767Z",
+        "confirmedAt": "2026-12-29T03:52:22.869Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:52:46.527Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 8,
+      "startedAt": "2026-12-29T03:52:46.545Z",
+      "referenceFromRun": 7,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:52:46.550Z",
+          "endedAt": "2026-12-29T03:53:20.957Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 1.43,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:52:58.986Z",
+            "confirmedAt": "2026-12-29T03:52:59.116Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 29.78,
+            "fault_s": 10.92,
+            "last_move_s": [
+              28.34,
+              23.22
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 15,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 1.0,
+            "near_end_all": 1.0,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -1.42,
+              1.2
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:53:29.321Z",
+          "endedAt": "2026-12-29T03:53:57.017Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.15,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 23.28,
+            "fault_s": null,
+            "last_move_s": [
+              22.67,
+              22.87
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 9,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.41,
+            "near_end_all": 0.41,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.18,
+              1.87
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "4d7c93ea-817e-4ffb-bf9b-5278ea141737",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:52:59.362+00:00",
+          "openedAt": "2026-12-29T03:53:14.364175+00:00",
+          "resolvedAt": "2026-12-29T03:53:53.362+00:00",
+          "downtimeSeconds": 54,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "1",
+              "at": "2026-12-29T03:53:20.362+00:00",
+              "messageId": "346843e9-25d0-462f-9d09-26151d315543"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "5c4f5876-7820-464a-ac46-0e1627924a24",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:53:20.63+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:53:26.879Z",
+        "confirmedAt": "2026-12-29T03:53:26.983Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:54:04.248Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 9,
+      "startedAt": "2026-12-29T03:54:04.270Z",
+      "referenceFromRun": 8,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:54:04.277Z",
+          "endedAt": "2026-12-29T03:54:41.730Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 2.09,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:54:18.208Z",
+            "confirmedAt": "2026-12-29T03:54:18.351Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 32.87,
+            "fault_s": 11.7,
+            "last_move_s": [
+              25.46,
+              10.04
+            ],
+            "still_rule_s": [
+              null,
+              25.05
+            ],
+            "recoveries": 16,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 1.0,
+            "near_end_all": 1.0,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -1.72,
+              1.25
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:54:50.556Z",
+          "endedAt": "2026-12-29T03:55:03.958Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 1.65,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 10.74,
+            "fault_s": null,
+            "last_move_s": [
+              8.86,
+              8.45
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.41,
+            "near_end_all": 0.41,
+            "near_max_before_hits": 0.42,
+            "near_max_before_all": 0.42,
+            "end_pose": [
+              -1.93,
+              -0.53
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "20c21b0e-698e-479b-8370-e35c16dfa0f1",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:54:19.362+00:00",
+          "openedAt": "2026-12-29T03:54:35.363428+00:00",
+          "resolvedAt": "2026-12-29T03:54:59.361+00:00",
+          "downtimeSeconds": 39.999,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "1",
+              "at": "2026-12-29T03:54:40.362+00:00",
+              "messageId": "b81ed348-2165-468b-ab64-990b4b829bfc"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "81644f1f-22f3-4f9e-91c0-930cb2b315e6",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:54:41.305+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 16.001,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:54:48.111Z",
+        "confirmedAt": "2026-12-29T03:54:48.214Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:55:11.194Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 10,
+      "startedAt": "2026-12-29T03:55:11.212Z",
+      "referenceFromRun": 9,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:55:11.217Z",
+          "endedAt": "2026-12-29T03:55:48.516Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 1.54,
+          "fault": {
+            "fault": "obstacle",
+            "state": "on",
+            "at": "2026-12-29T03:55:23.999Z",
+            "confirmedAt": "2026-12-29T03:55:24.128Z",
+            "parameters": {
+              "distanceMeters": 0.6
+            }
+          },
+          "probe": {
+            "fault": "obstacle on",
+            "outcome": "aborted",
+            "ended_s": 32.76,
+            "fault_s": 10.65,
+            "last_move_s": [
+              23.24,
+              23.04
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 16,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.97,
+            "near_end_all": 0.97,
+            "near_max_before_hits": 1.0,
+            "near_max_before_all": 1.0,
+            "end_pose": [
+              -1.45,
+              1.14
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:55:57.273Z",
+          "endedAt": "2026-12-29T03:56:08.951Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.16,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 8.04,
+            "fault_s": null,
+            "last_move_s": [
+              7.62,
+              7.62
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.47,
+            "near_end_all": 0.47,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.21,
+              1.9
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "e4b79f62-e15c-4c5e-aa58-d530fef4017e",
+          "cause": "obstacle",
+          "candidates": [
+            "obstacle"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:55:25.362+00:00",
+          "openedAt": "2026-12-29T03:55:39.363025+00:00",
+          "resolvedAt": "2026-12-29T03:56:05.361+00:00",
+          "downtimeSeconds": 39.999,
+          "evidence": [
+            {
+              "cause": "obstacle",
+              "description": "Share of laser readings under 1 m in the last telemetry before the abort",
+              "value": "0.972",
+              "at": "2026-12-29T03:55:47.361+00:00",
+              "messageId": "435864d5-f00a-4017-b824-b8e3b3a0a6b0"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "6cc43fd4-fdf9-40c1-b34d-a8d123efc238",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:55:48.016+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "obstacle",
+          "detection": {
+            "by": "no movement",
+            "seconds": 14.001,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "obstacle",
+        "state": "off",
+        "at": "2026-12-29T03:55:54.823Z",
+        "confirmedAt": "2026-12-29T03:55:54.927Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:56:16.181Z",
+      "expectedCause": "obstacle",
+      "givenCause": "obstacle",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    }
+  ]
+}

@@ -216,15 +216,15 @@ Cada gravação do simulador é feita também em rosbag2 (MCAP), na mesma execu�
 
 ## 10. Critérios de aceite
 
-- [ ] `docker compose --profile fake up` sobe tudo, sem Gazebo, e mostra um incidente na tela.
-- [ ] `docker compose --profile sim up` sobe o sistema completo.
-- [ ] Em 10 execuções de cada falha no simulador, pelo menos 9 têm a causa correta.
-- [ ] Nessas 30 execuções, nenhuma aponta uma causa errada (`unknown` é aceito).
-- [ ] Em 10 missões normais, nenhum incidente é aberto.
-- [ ] Missão abortada ou bateria esgotada abre incidente em até 5 s; falta de movimento, em até 20 s.
-- [ ] Reiniciar a API durante um incidente não o duplica nem o perde.
-- [ ] `config_and_obstacle` resulta em `unknown` com as duas candidatas.
-- [ ] O relatório com os resultados reais, incluindo falhas, está em `docs/results/`.
+- [x] `docker compose --profile fake up` sobe tudo, sem Gazebo, e mostra um incidente na tela.
+- [x] `docker compose --profile sim up` sobe o sistema completo.
+- [x] Em 10 execuções de cada falha no simulador, pelo menos 9 têm a causa correta.
+- [x] Nessas 30 execuções, nenhuma aponta uma causa errada (`unknown` é aceito).
+- [x] Em 10 missões normais, nenhum incidente é aberto.
+- [x] Missão abortada ou bateria esgotada abre incidente em até 5 s; falta de movimento, em até 20 s.
+- [x] Reiniciar a API durante um incidente não o duplica nem o perde.
+- [x] `config_and_obstacle` resulta em `unknown` com as duas candidatas.
+- [x] O relatório com os resultados reais, incluindo falhas, está em `docs/results/`.
 
 ## 11. Marcos
 

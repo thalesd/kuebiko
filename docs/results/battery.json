@@ -1,0 +1,1478 @@
+{
+  "scenario": "battery",
+  "date": "2026-12-29T03:35:45.121Z",
+  "gitCommit": "24cdfbdf372f07fdc51313d7bd53eec8d436d21c",
+  "gitDirty": false,
+  "images": {
+    "api": "sha256:2bcf5588a4225da578917dbf4b29e334f48ba6236d31e685eac5e0a236502eab",
+    "bridge": "sha256:1afbffd1ef5768102f855ca68ec8e0c4c2a663b649f2085090a34f23902163fd",
+    "broker": "sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4",
+    "db": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+    "sim": "sha256:da8719c83a9d9af7f8a16ba4d1033d425ed38abd32d078cd1e37a305f55c6321"
+  },
+  "imagesBuilt": true,
+  "cpuCount": 12,
+  "runsRequested": 10,
+  "simulatorRestarts": 0,
+  "interrupted": false,
+  "runs": [
+    {
+      "number": 1,
+      "startedAt": "2026-12-29T03:36:00.973Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "reference",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:36:00.973Z",
+          "endedAt": "2026-12-29T03:36:18.145Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.5,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 13.54,
+            "fault_s": null,
+            "last_move_s": [
+              12.91,
+              12.91
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.17,
+              1.83
+            ]
+          }
+        },
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:36:20.201Z",
+          "endedAt": "2026-12-29T03:36:28.015Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.48,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:36:27.600Z",
+            "confirmedAt": "2026-12-29T03:36:27.604Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 3.95,
+            "fault_s": null,
+            "last_move_s": [
+              2.69,
+              2.69
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.46,
+            "near_end_all": 0.46,
+            "near_max_before_hits": 0.47,
+            "near_max_before_all": 0.47,
+            "end_pose": [
+              -0.71,
+              1.78
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:36:34.928Z",
+          "endedAt": "2026-12-29T03:36:53.408Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.08,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 14.62,
+            "fault_s": null,
+            "last_move_s": [
+              12.74,
+              12.34
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.95,
+              -0.54
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "925df2d9-2161-4374-8aa3-917c5ad69d4a",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:36:27.361+00:00",
+          "openedAt": "2026-12-29T03:36:27.605654+00:00",
+          "resolvedAt": "2026-12-29T03:36:45.36+00:00",
+          "downtimeSeconds": 17.999,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:36:27.602+00:00",
+              "messageId": "925df2d9-2161-4374-8aa3-917c5ad69d4a"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "062d9c29-7d6b-4f11-8aa2-0c672ac4b7f0",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:36:27.602+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.004,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:36:32.480Z",
+        "confirmedAt": "2026-12-29T03:36:32.485Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:37:00.670Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 2,
+      "startedAt": "2026-12-29T03:37:00.690Z",
+      "referenceFromRun": 1,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:37:00.697Z",
+          "endedAt": "2026-12-29T03:37:10.604Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.86,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:37:10.177Z",
+            "confirmedAt": "2026-12-29T03:37:10.182Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 5.35,
+            "fault_s": null,
+            "last_move_s": [
+              4.93,
+              4.93
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.39,
+            "near_end_all": 0.39,
+            "near_max_before_hits": 0.41,
+            "near_max_before_all": 0.41,
+            "end_pose": [
+              -1.92,
+              0.19
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:37:16.254Z",
+          "endedAt": "2026-12-29T03:37:27.455Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.73,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 7.59,
+            "fault_s": null,
+            "last_move_s": [
+              7.17,
+              7.17
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.16,
+              1.83
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "d95f2640-5b93-4e0e-96a2-31f7e4f9d3aa",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:37:09.36+00:00",
+          "openedAt": "2026-12-29T03:37:10.181571+00:00",
+          "resolvedAt": "2026-12-29T03:37:22.36+00:00",
+          "downtimeSeconds": 13,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:37:10.179+00:00",
+              "messageId": "d95f2640-5b93-4e0e-96a2-31f7e4f9d3aa"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "24d5bc32-db42-427b-b4a8-8dc2b3dc448c",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:37:10.179+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.003,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:37:13.891Z",
+        "confirmedAt": "2026-12-29T03:37:13.895Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:37:34.669Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 3,
+      "startedAt": "2026-12-29T03:37:34.687Z",
+      "referenceFromRun": 2,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:37:34.692Z",
+          "endedAt": "2026-12-29T03:37:43.041Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.52,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:37:42.591Z",
+            "confirmedAt": "2026-12-29T03:37:42.596Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 3.92,
+            "fault_s": null,
+            "last_move_s": [
+              2.88,
+              2.88
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.45,
+            "near_end_all": 0.45,
+            "near_max_before_hits": 0.47,
+            "near_max_before_all": 0.47,
+            "end_pose": [
+              -0.72,
+              1.78
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:37:48.828Z",
+          "endedAt": "2026-12-29T03:38:05.852Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.05,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 14.41,
+            "fault_s": null,
+            "last_move_s": [
+              12.34,
+              12.55
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.38,
+            "near_end_all": 0.38,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.97,
+              -0.49
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "3a9967a5-fb2a-43e7-94e2-95950c476fba",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:37:42.36+00:00",
+          "openedAt": "2026-12-29T03:37:42.595547+00:00",
+          "resolvedAt": "2026-12-29T03:37:58.36+00:00",
+          "downtimeSeconds": 16,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:37:42.594+00:00",
+              "messageId": "3a9967a5-fb2a-43e7-94e2-95950c476fba"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "bbc09e73-2407-4046-b7d5-6ba2c72673c1",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:37:42.594+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.002,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:37:46.395Z",
+        "confirmedAt": "2026-12-29T03:37:46.397Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:38:13.892Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 4,
+      "startedAt": "2026-12-29T03:38:13.910Z",
+      "referenceFromRun": 3,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:38:13.915Z",
+          "endedAt": "2026-12-29T03:38:22.534Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.75,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:38:22.105Z",
+            "confirmedAt": "2026-12-29T03:38:22.111Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 5.77,
+            "fault_s": null,
+            "last_move_s": [
+              5.34,
+              5.34
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.39,
+            "near_end_all": 0.39,
+            "near_max_before_hits": 0.41,
+            "near_max_before_all": 0.41,
+            "end_pose": [
+              -1.95,
+              0.2
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:38:28.464Z",
+          "endedAt": "2026-12-29T03:38:39.947Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.8,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 7.86,
+            "fault_s": null,
+            "last_move_s": [
+              7.23,
+              7.23
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.36,
+            "near_end_all": 0.36,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.15,
+              1.85
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "2a5fa787-22a1-4adc-8f32-11c4a6d1dad1",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:38:21.36+00:00",
+          "openedAt": "2026-12-29T03:38:22.112312+00:00",
+          "resolvedAt": "2026-12-29T03:38:34.36+00:00",
+          "downtimeSeconds": 13,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:38:22.108+00:00",
+              "messageId": "2a5fa787-22a1-4adc-8f32-11c4a6d1dad1"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "b6d29fa0-bdb3-465e-abb4-04b0bad4548c",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:38:22.108+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.004,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:38:26.018Z",
+        "confirmedAt": "2026-12-29T03:38:26.023Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:38:47.999Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 5,
+      "startedAt": "2026-12-29T03:38:48.017Z",
+      "referenceFromRun": 4,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:38:48.022Z",
+          "endedAt": "2026-12-29T03:38:55.583Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.53,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:38:55.242Z",
+            "confirmedAt": "2026-12-29T03:38:55.247Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 3.92,
+            "fault_s": null,
+            "last_move_s": [
+              2.87,
+              2.87
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.46,
+            "near_end_all": 0.46,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.72,
+              1.8
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:39:01.397Z",
+          "endedAt": "2026-12-29T03:39:20.276Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.05,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 14.39,
+            "fault_s": null,
+            "last_move_s": [
+              12.31,
+              12.31
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -1.93,
+              -0.51
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "2abced46-fa0b-4db0-b358-676fd8df1626",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:38:54.36+00:00",
+          "openedAt": "2026-12-29T03:38:55.248339+00:00",
+          "resolvedAt": "2026-12-29T03:39:11.36+00:00",
+          "downtimeSeconds": 17,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:38:55.244+00:00",
+              "messageId": "2abced46-fa0b-4db0-b358-676fd8df1626"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "df4ffcd9-4013-4e52-bcca-d1ff2830b0f9",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:38:55.244+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.004,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:38:58.940Z",
+        "confirmedAt": "2026-12-29T03:38:58.944Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:39:27.485Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 6,
+      "startedAt": "2026-12-29T03:39:27.502Z",
+      "referenceFromRun": 5,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:39:27.506Z",
+          "endedAt": "2026-12-29T03:39:35.865Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.74,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:39:35.410Z",
+            "confirmedAt": "2026-12-29T03:39:35.414Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 5.76,
+            "fault_s": null,
+            "last_move_s": [
+              5.35,
+              5.35
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.41,
+            "near_max_before_all": 0.41,
+            "end_pose": [
+              -1.92,
+              0.2
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:39:41.602Z",
+          "endedAt": "2026-12-29T03:39:53.345Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.82,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 8.21,
+            "fault_s": null,
+            "last_move_s": [
+              7.78,
+              7.78
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.35,
+            "near_end_all": 0.35,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.19,
+              1.89
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "c36c8dc3-5922-4a05-b791-546686696472",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:39:35.36+00:00",
+          "openedAt": "2026-12-29T03:39:35.415652+00:00",
+          "resolvedAt": "2026-12-29T03:39:46.36+00:00",
+          "downtimeSeconds": 11,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:39:35.412+00:00",
+              "messageId": "c36c8dc3-5922-4a05-b791-546686696472"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "91584567-ef9f-4511-9191-42606ec36a0e",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:39:35.412+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.004,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:39:39.145Z",
+        "confirmedAt": "2026-12-29T03:39:39.150Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:40:00.592Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 7,
+      "startedAt": "2026-12-29T03:40:00.611Z",
+      "referenceFromRun": 6,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:40:00.616Z",
+          "endedAt": "2026-12-29T03:40:08.168Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.53,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:40:07.703Z",
+            "confirmedAt": "2026-12-29T03:40:07.718Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 3.92,
+            "fault_s": null,
+            "last_move_s": [
+              2.88,
+              2.88
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.45,
+            "near_end_all": 0.45,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.8,
+              1.8
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:40:13.921Z",
+          "endedAt": "2026-12-29T03:40:33.182Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.04,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 14.65,
+            "fault_s": null,
+            "last_move_s": [
+              12.57,
+              12.57
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.92,
+              -0.49
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "41687555-13d5-481b-a12b-1f1bdef1944e",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:40:07.36+00:00",
+          "openedAt": "2026-12-29T03:40:07.720595+00:00",
+          "resolvedAt": "2026-12-29T03:40:25.36+00:00",
+          "downtimeSeconds": 18,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:40:07.715+00:00",
+              "messageId": "41687555-13d5-481b-a12b-1f1bdef1944e"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "f1b1b9d6-772b-49cb-a3e6-855690e2f5de",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:40:07.715+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.006,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:40:11.475Z",
+        "confirmedAt": "2026-12-29T03:40:11.478Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:40:40.384Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 8,
+      "startedAt": "2026-12-29T03:40:40.402Z",
+      "referenceFromRun": 7,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:40:40.408Z",
+          "endedAt": "2026-12-29T03:40:50.101Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.7,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:40:49.636Z",
+            "confirmedAt": "2026-12-29T03:40:49.640Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 5.96,
+            "fault_s": null,
+            "last_move_s": [
+              5.33,
+              5.54
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.41,
+            "near_end_all": 0.41,
+            "near_max_before_hits": 0.41,
+            "near_max_before_all": 0.41,
+            "end_pose": [
+              -1.96,
+              0.18
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:40:57.008Z",
+          "endedAt": "2026-12-29T03:41:07.751Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.83,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 8.21,
+            "fault_s": null,
+            "last_move_s": [
+              7.79,
+              7.79
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.33,
+            "near_end_all": 0.33,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.17,
+              1.86
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "62ceb11a-06a8-471c-84a0-0b3f4ea071f3",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:40:49.36+00:00",
+          "openedAt": "2026-12-29T03:40:49.643365+00:00",
+          "resolvedAt": "2026-12-29T03:41:02.36+00:00",
+          "downtimeSeconds": 13,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:40:49.638+00:00",
+              "messageId": "62ceb11a-06a8-471c-84a0-0b3f4ea071f3"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "cac98c4c-e3ff-4eae-9e14-8f43225847c0",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:40:49.638+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.005,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:40:53.712Z",
+        "confirmedAt": "2026-12-29T03:40:53.718Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:41:14.965Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 9,
+      "startedAt": "2026-12-29T03:41:14.984Z",
+      "referenceFromRun": 8,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:41:14.988Z",
+          "endedAt": "2026-12-29T03:41:25.757Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.81,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:41:25.349Z",
+            "confirmedAt": "2026-12-29T03:41:25.354Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 7.99,
+            "fault_s": null,
+            "last_move_s": [
+              7.59,
+              7.59
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.45,
+            "near_end_all": 0.45,
+            "near_max_before_hits": 0.45,
+            "near_max_before_all": 0.45,
+            "end_pose": [
+              -0.87,
+              1.75
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:41:32.729Z",
+          "endedAt": "2026-12-29T03:41:44.067Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.76,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 8.64,
+            "fault_s": null,
+            "last_move_s": [
+              6.78,
+              6.78
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -1.9,
+              -0.5
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "7de0f88b-eeeb-47c8-89a6-86fabe46dfdc",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:41:24.361+00:00",
+          "openedAt": "2026-12-29T03:41:25.356398+00:00",
+          "resolvedAt": "2026-12-29T03:41:37.36+00:00",
+          "downtimeSeconds": 12.999,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:41:25.351+00:00",
+              "messageId": "7de0f88b-eeeb-47c8-89a6-86fabe46dfdc"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "77cb85ea-f995-4cfe-b7e1-59665829a0ba",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:41:25.351+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.005,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:41:30.289Z",
+        "confirmedAt": "2026-12-29T03:41:30.294Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:41:51.303Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 10,
+      "startedAt": "2026-12-29T03:41:51.322Z",
+      "referenceFromRun": 9,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:41:51.329Z",
+          "endedAt": "2026-12-29T03:42:01.248Z",
+          "outcome": "canceled",
+          "error": null,
+          "metersDriven": 0.75,
+          "fault": {
+            "fault": "battery",
+            "state": "on",
+            "at": "2026-12-29T03:42:00.843Z",
+            "confirmedAt": "2026-12-29T03:42:00.849Z",
+            "parameters": {
+              "batteryPercent": 3.0
+            }
+          },
+          "probe": {
+            "fault": "battery on",
+            "outcome": "canceled",
+            "ended_s": 6.19,
+            "fault_s": null,
+            "last_move_s": [
+              5.75,
+              5.75
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.42,
+            "near_end_all": 0.42,
+            "near_max_before_hits": 0.42,
+            "near_max_before_all": 0.42,
+            "end_pose": [
+              -1.95,
+              0.18
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:42:07.996Z",
+          "endedAt": "2026-12-29T03:42:19.617Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.83,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 7.99,
+            "fault_s": null,
+            "last_move_s": [
+              7.57,
+              7.57
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.19,
+              1.85
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "af65f422-46ea-4ef9-8e6c-4ccdc62c5c3d",
+          "cause": "battery_depleted",
+          "candidates": [
+            "battery_depleted"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:42:00.36+00:00",
+          "openedAt": "2026-12-29T03:42:00.849007+00:00",
+          "resolvedAt": "2026-12-29T03:42:14.36+00:00",
+          "downtimeSeconds": 14,
+          "evidence": [
+            {
+              "cause": "battery_depleted",
+              "description": "The robot reported that its battery ran out",
+              "value": "battery_depleted",
+              "at": "2026-12-29T03:42:00.845+00:00",
+              "messageId": "af65f422-46ea-4ef9-8e6c-4ccdc62c5c3d"
+            }
+          ],
+          "causeAtOpening": "battery_depleted",
+          "missionId": "559648e9-474f-4575-aa3e-1f3f190e5a5b",
+          "missionStatus": "batterydepleted",
+          "missionEndedAt": "2026-12-29T03:42:00.845+00:00",
+          "missionReason": null,
+          "trueCause": "battery_depleted",
+          "detection": {
+            "by": "event",
+            "seconds": 0.004,
+            "limitSeconds": 5.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "battery",
+        "state": "off",
+        "at": "2026-12-29T03:42:05.546Z",
+        "confirmedAt": "2026-12-29T03:42:05.550Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:42:26.837Z",
+      "expectedCause": "battery_depleted",
+      "givenCause": "battery_depleted",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    }
+  ]
+}

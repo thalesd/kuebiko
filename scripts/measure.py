@@ -216,7 +216,8 @@ def report(results):
         lines += ["The scenarios were measured on different commits.", ""]
     images = {image for result in results.values() if result for image in result["images"].items()}
     if changed := sorted({name for name, _ in images if sum(name == other for other, _ in images) > 1}):
-        lines += [f"The scenarios were measured with different images of: {', '.join(changed)}.", ""]
+        lines += [f"The ids of these images differ between scenarios: {', '.join(changed)}. Compose writes the name of the "
+                  "project, which is different for each scenario, in every image it builds, so the contents may be the same.", ""]
     for scenario in SCENARIOS:
         lines += scenario_report(scenario, results[scenario])
     return "\n".join(lines).rstrip() + "\n", met

@@ -140,7 +140,7 @@ class ReportTests(unittest.TestCase):
     def test_different_images(self):
         other = {**result([]), "images": {"api": "sha256:" + "b" * 64}}
         text, _ = measure.report({"battery": result([]), "obstacle": other, "config": None, "normal": None})
-        self.assertIn("different images of: api.", text)
+        self.assertIn("differ between scenarios: api.", text)
 
     def test_missing_incomplete_and_failed(self):
         failed = fault_run(incident("unknown"), errors=["a | b\nc"], number=7)

@@ -1,0 +1,580 @@
+{
+  "scenario": "normal",
+  "date": "2026-12-29T03:53:07.849Z",
+  "gitCommit": "24cdfbdf372f07fdc51313d7bd53eec8d436d21c",
+  "gitDirty": false,
+  "images": {
+    "api": "sha256:a5d21726e26ff46f8601b980c13e8b5df95434872a4c932aa85e46e329a74161",
+    "bridge": "sha256:9dbc1b7fba9b3c7073bed34373406bfc60ee145c5d3d5e8a225bfa54fa93d075",
+    "broker": "sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4",
+    "db": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+    "sim": "sha256:56cc5037dec43b934e8422f3e45f4760c281f2c2c6a6d924a148ba7809878386"
+  },
+  "imagesBuilt": true,
+  "cpuCount": 12,
+  "runsRequested": 10,
+  "simulatorRestarts": 0,
+  "interrupted": false,
+  "runs": [
+    {
+      "number": 1,
+      "startedAt": "2026-12-29T03:53:39.246Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:53:39.246Z",
+          "endedAt": "2026-12-29T03:53:56.604Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.52,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 12.96,
+            "fault_s": null,
+            "last_move_s": [
+              12.54,
+              12.54
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.17,
+              1.87
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:54:03.690Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 2,
+      "startedAt": "2026-12-29T03:54:03.707Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:54:03.707Z",
+          "endedAt": "2026-12-29T03:54:25.541Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.52,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 17.28,
+            "fault_s": null,
+            "last_move_s": [
+              15.43,
+              15.43
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.38,
+            "near_end_all": 0.38,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.91,
+              -0.49
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:54:32.628Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 3,
+      "startedAt": "2026-12-29T03:54:32.644Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:54:32.644Z",
+          "endedAt": "2026-12-29T03:54:49.661Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.56,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 12.54,
+            "fault_s": null,
+            "last_move_s": [
+              12.11,
+              12.11
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.19,
+              1.85
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:54:56.749Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 4,
+      "startedAt": "2026-12-29T03:54:56.767Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:54:56.767Z",
+          "endedAt": "2026-12-29T03:55:19.321Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.67,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 17.86,
+            "fault_s": null,
+            "last_move_s": [
+              16.21,
+              16.0
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.39,
+            "near_end_all": 0.39,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.96,
+              -0.54
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:55:26.418Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 5,
+      "startedAt": "2026-12-29T03:55:26.437Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:55:26.437Z",
+          "endedAt": "2026-12-29T03:55:42.748Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.72,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 12.54,
+            "fault_s": null,
+            "last_move_s": [
+              12.11,
+              12.11
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.36,
+            "near_end_all": 0.36,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.16,
+              1.87
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:55:50.668Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 6,
+      "startedAt": "2026-12-29T03:55:50.683Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:55:50.683Z",
+          "endedAt": "2026-12-29T03:56:12.371Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.61,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 17.95,
+            "fault_s": null,
+            "last_move_s": [
+              15.89,
+              15.68
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.41,
+            "near_end_all": 0.41,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -1.99,
+              -0.5
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:56:19.457Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 7,
+      "startedAt": "2026-12-29T03:56:19.488Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:56:19.488Z",
+          "endedAt": "2026-12-29T03:56:37.085Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.54,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 12.92,
+            "fault_s": null,
+            "last_move_s": [
+              12.5,
+              12.5
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.17,
+              1.85
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:56:44.151Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 8,
+      "startedAt": "2026-12-29T03:56:44.166Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:56:44.166Z",
+          "endedAt": "2026-12-29T03:57:05.161Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.7,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 17.9,
+            "fault_s": null,
+            "last_move_s": [
+              16.04,
+              15.84
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.96,
+              -0.5
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:57:12.218Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 9,
+      "startedAt": "2026-12-29T03:57:12.229Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:57:12.229Z",
+          "endedAt": "2026-12-29T03:57:27.973Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.55,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 12.53,
+            "fault_s": null,
+            "last_move_s": [
+              12.12,
+              12.12
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.36,
+            "near_end_all": 0.36,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.19,
+              1.88
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:57:35.934Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 10,
+      "startedAt": "2026-12-29T03:57:35.950Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "normal",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:57:35.950Z",
+          "endedAt": "2026-12-29T03:57:55.178Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.56,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 16.0,
+            "fault_s": null,
+            "last_move_s": [
+              13.95,
+              13.95
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.38,
+            "near_end_all": 0.38,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -1.93,
+              -0.47
+            ]
+          }
+        }
+      ],
+      "incidents": [],
+      "faultOff": null,
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:58:03.094Z",
+      "expectedCause": null,
+      "givenCause": null,
+      "incidentsOpened": 0,
+      "verdict": "none",
+      "passed": true,
+      "problems": []
+    }
+  ]
+}

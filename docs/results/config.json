@@ -1,0 +1,1548 @@
+{
+  "scenario": "config",
+  "date": "2026-12-29T03:36:10.998Z",
+  "gitCommit": "24cdfbdf372f07fdc51313d7bd53eec8d436d21c",
+  "gitDirty": false,
+  "images": {
+    "api": "sha256:8e4fc7aa2f392dc05af45426b030f466e2938a1a3f358e87a9695ee7799d3515",
+    "bridge": "sha256:f7cb18d8644f5d6d80c798225fdb950b3cc2d736f3826da880107a1ecb668aa0",
+    "broker": "sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4",
+    "db": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+    "sim": "sha256:95c534649a3a54634a29da27047e15ebc10ee453c494852e46694d7ebf181e76"
+  },
+  "imagesBuilt": true,
+  "cpuCount": 12,
+  "runsRequested": 10,
+  "simulatorRestarts": 0,
+  "interrupted": false,
+  "runs": [
+    {
+      "number": 1,
+      "startedAt": "2026-12-29T03:36:39.983Z",
+      "referenceFromRun": null,
+      "missions": [
+        {
+          "phase": "reference",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:36:39.983Z",
+          "endedAt": "2026-12-29T03:36:57.263Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.54,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 12.96,
+            "fault_s": null,
+            "last_move_s": [
+              12.53,
+              12.53
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.35,
+            "near_end_all": 0.35,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.16,
+              1.88
+            ]
+          }
+        },
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:36:59.319Z",
+          "endedAt": "2026-12-29T03:38:03.652Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.54,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:37:07.197Z",
+            "confirmedAt": "2026-12-29T03:37:07.221Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 59.01,
+            "fault_s": 4.12,
+            "last_move_s": [
+              2.47,
+              2.68
+            ],
+            "still_rule_s": [
+              17.5,
+              17.7
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.45,
+            "near_end_all": 0.45,
+            "near_max_before_hits": 0.47,
+            "near_max_before_all": 0.47,
+            "end_pose": [
+              -0.67,
+              1.81
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:38:09.639Z",
+          "endedAt": "2026-12-29T03:38:28.860Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.03,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 14.82,
+            "fault_s": null,
+            "last_move_s": [
+              13.16,
+              12.96
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.39,
+            "near_end_all": 0.39,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.94,
+              -0.49
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "182daf6c-d038-48b3-9cd1-687aabf93740",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:37:07.38+00:00",
+          "openedAt": "2026-12-29T03:37:22.38301+00:00",
+          "resolvedAt": "2026-12-29T03:38:20.38+00:00",
+          "downtimeSeconds": 73,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (6662cf2a-24c8-4d04-954e-68dabf610d52)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:37:07.22+00:00",
+              "messageId": "34100c92-eb12-41fc-9baf-21f45740c865"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (6662cf2a-24c8-4d04-954e-68dabf610d52)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:37:07.205+00:00",
+              "messageId": "a61d3e95-fb76-43c9-a75f-44c9ab805050"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "8a00a1f2-cbbc-4cc1-85ec-ca8cfb71e618",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:38:03.242+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.003,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:38:07.193Z",
+        "confirmedAt": "2026-12-29T03:38:07.211Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:38:36.082Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 2,
+      "startedAt": "2026-12-29T03:38:36.099Z",
+      "referenceFromRun": 1,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:38:36.104Z",
+          "endedAt": "2026-12-29T03:39:44.261Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.87,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:38:46.022Z",
+            "confirmedAt": "2026-12-29T03:38:46.031Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 62.71,
+            "fault_s": 5.94,
+            "last_move_s": [
+              5.53,
+              5.53
+            ],
+            "still_rule_s": [
+              20.59,
+              20.59
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.38,
+            "near_end_all": 0.38,
+            "near_max_before_hits": 0.41,
+            "near_max_before_all": 0.41,
+            "end_pose": [
+              -1.92,
+              0.26
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:39:50.937Z",
+          "endedAt": "2026-12-29T03:40:01.153Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.68,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 7.42,
+            "fault_s": null,
+            "last_move_s": [
+              7.0,
+              7.0
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.35,
+            "near_end_all": 0.35,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.16,
+              1.85
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "fc1445b9-eaf5-49e1-806c-32cc1a57c4f7",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:38:46.38+00:00",
+          "openedAt": "2026-12-29T03:39:01.38197+00:00",
+          "resolvedAt": "2026-12-29T03:39:56.38+00:00",
+          "downtimeSeconds": 70,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (6f4957c2-dffb-45bf-bb6b-8031dcd2fc47)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:38:46.029+00:00",
+              "messageId": "951e9637-cadf-4f86-a309-678a599e8dee"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (6f4957c2-dffb-45bf-bb6b-8031dcd2fc47)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:38:46.026+00:00",
+              "messageId": "d9c13631-67c8-44f7-8b1a-5f1a2d0903ec"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "fdb0ce46-33ae-4cc2-a130-a1220b664a6d",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:39:43.756+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:39:47.652Z",
+        "confirmedAt": "2026-12-29T03:39:47.670Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:40:08.385Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 3,
+      "startedAt": "2026-12-29T03:40:08.404Z",
+      "referenceFromRun": 2,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:40:08.408Z",
+          "endedAt": "2026-12-29T03:41:13.699Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.52,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:40:15.692Z",
+            "confirmedAt": "2026-12-29T03:40:15.712Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 60.0,
+            "fault_s": 4.52,
+            "last_move_s": [
+              2.66,
+              3.06
+            ],
+            "still_rule_s": [
+              17.75,
+              18.17
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.45,
+            "near_end_all": 0.45,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.69,
+              1.83
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:41:19.823Z",
+          "endedAt": "2026-12-29T03:41:38.681Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.01,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 14.39,
+            "fault_s": null,
+            "last_move_s": [
+              12.32,
+              12.32
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.94,
+              -0.5
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "14e0be9d-0026-4f6e-8a25-8052d51f750f",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:40:16.38+00:00",
+          "openedAt": "2026-12-29T03:40:30.381517+00:00",
+          "resolvedAt": "2026-12-29T03:41:31.38+00:00",
+          "downtimeSeconds": 75,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (de85a00f-2c39-4b6d-b666-89c3841a3c86)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:40:15.711+00:00",
+              "messageId": "a05a0aa6-8ccc-4b44-a111-c54357b7cab2"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (de85a00f-2c39-4b6d-b666-89c3841a3c86)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:40:15.696+00:00",
+              "messageId": "be445911-44a6-4a5c-83bb-faf80f3eb2a5"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "23c1a8a7-ea48-4fdc-907e-d922c60422d8",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:41:13.286+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 14.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:41:17.426Z",
+        "confirmedAt": "2026-12-29T03:41:17.445Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:41:45.908Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 4,
+      "startedAt": "2026-12-29T03:41:45.925Z",
+      "referenceFromRun": 3,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:41:45.930Z",
+          "endedAt": "2026-12-29T03:42:53.379Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.96,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:41:55.453Z",
+            "confirmedAt": "2026-12-29T03:41:55.470Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 62.08,
+            "fault_s": 6.55,
+            "last_move_s": [
+              6.35,
+              6.15
+            ],
+            "still_rule_s": [
+              21.38,
+              21.17
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.41,
+            "near_max_before_all": 0.41,
+            "end_pose": [
+              -1.92,
+              0.4
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:42:59.505Z",
+          "endedAt": "2026-12-29T03:43:11.782Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.58,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 7.42,
+            "fault_s": null,
+            "last_move_s": [
+              6.79,
+              6.79
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.16,
+              1.83
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "b266fd03-6ea4-4a89-a561-06c8fbd4da1d",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:41:56.38+00:00",
+          "openedAt": "2026-12-29T03:42:11.382515+00:00",
+          "resolvedAt": "2026-12-29T03:43:05.38+00:00",
+          "downtimeSeconds": 69,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (a1b8b070-2239-4189-873a-758695f01070)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:41:55.47+00:00",
+              "messageId": "b83af6e2-1c87-4f87-baa6-34c2356a2c4e"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (a1b8b070-2239-4189-873a-758695f01070)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:41:55.467+00:00",
+              "messageId": "2d6b955f-9ac8-4053-8412-cee2ce0b44d6"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "d05828bd-4795-453f-bb0a-1e6a1d240bc2",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:42:52.857+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.003,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:42:57.050Z",
+        "confirmedAt": "2026-12-29T03:42:57.059Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:43:19.096Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 5,
+      "startedAt": "2026-12-29T03:43:19.116Z",
+      "referenceFromRun": 4,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:43:19.122Z",
+          "endedAt": "2026-12-29T03:44:26.782Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.58,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:43:29.295Z",
+            "confirmedAt": "2026-12-29T03:43:29.304Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 62.15,
+            "fault_s": 7.18,
+            "last_move_s": [
+              5.94,
+              5.94
+            ],
+            "still_rule_s": [
+              21.15,
+              21.15
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.44,
+            "near_end_all": 0.44,
+            "near_max_before_hits": 0.46,
+            "near_max_before_all": 0.46,
+            "end_pose": [
+              -0.73,
+              1.75
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:44:32.987Z",
+          "endedAt": "2026-12-29T03:44:46.736Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.99,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 10.07,
+            "fault_s": null,
+            "last_move_s": [
+              8.0,
+              8.0
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.39,
+            "near_end_all": 0.39,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -1.95,
+              -0.5
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "f1d6111a-cdc3-49fd-9528-71b38b0ea91e",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:43:30.38+00:00",
+          "openedAt": "2026-12-29T03:43:44.385006+00:00",
+          "resolvedAt": "2026-12-29T03:44:39.38+00:00",
+          "downtimeSeconds": 69,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (51327761-c634-4c5e-a9df-bf8f540f463c)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:43:29.304+00:00",
+              "messageId": "d0e8d42a-98b6-4a7b-be8b-1f46312c299a"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (51327761-c634-4c5e-a9df-bf8f540f463c)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:43:29.298+00:00",
+              "messageId": "a5ab6f10-bb57-4305-ab41-8396de2d062e"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "e7117433-ccb5-4cf2-8ee1-ef67067a9851",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:44:26.394+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 14.005,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:44:30.553Z",
+        "confirmedAt": "2026-12-29T03:44:30.585Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:44:54.808Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 6,
+      "startedAt": "2026-12-29T03:44:54.833Z",
+      "referenceFromRun": 5,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:44:54.838Z",
+          "endedAt": "2026-12-29T03:46:01.386Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.82,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:45:03.792Z",
+            "confirmedAt": "2026-12-29T03:45:03.812Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 61.0,
+            "fault_s": 5.95,
+            "last_move_s": [
+              5.34,
+              5.34
+            ],
+            "still_rule_s": [
+              20.5,
+              20.5
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.34,
+            "near_end_all": 0.34,
+            "near_max_before_hits": 0.41,
+            "near_max_before_all": 0.41,
+            "end_pose": [
+              -1.95,
+              0.3
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:46:07.208Z",
+          "endedAt": "2026-12-29T03:46:17.935Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.6,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 7.16,
+            "fault_s": null,
+            "last_move_s": [
+              6.75,
+              6.75
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.37,
+            "near_end_all": 0.37,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.17,
+              1.89
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "b8c1a4a3-e384-4d6f-9e4a-63dd9d28dffc",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:45:04.38+00:00",
+          "openedAt": "2026-12-29T03:45:19.381606+00:00",
+          "resolvedAt": "2026-12-29T03:46:13.38+00:00",
+          "downtimeSeconds": 69,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (efbee081-13fd-4aad-b58c-c5adc2fca5f6)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:45:03.812+00:00",
+              "messageId": "3d79d0b0-067e-4532-83f7-1208a925f22e"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (efbee081-13fd-4aad-b58c-c5adc2fca5f6)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:45:03.795+00:00",
+              "messageId": "6f901174-baa5-4d7d-9da7-647803f61e75"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "58d331a6-90ad-478f-8b8b-e24be2f7f608",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:46:00.958+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:46:04.842Z",
+        "confirmedAt": "2026-12-29T03:46:04.851Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:46:25.185Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 7,
+      "startedAt": "2026-12-29T03:46:25.203Z",
+      "referenceFromRun": 6,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:46:25.210Z",
+          "endedAt": "2026-12-29T03:47:30.094Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.48,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:46:33.381Z",
+            "confirmedAt": "2026-12-29T03:46:33.394Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 59.39,
+            "fault_s": 4.31,
+            "last_move_s": [
+              3.08,
+              2.87
+            ],
+            "still_rule_s": [
+              18.24,
+              18.04
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.46,
+            "near_end_all": 0.46,
+            "near_max_before_hits": 0.47,
+            "near_max_before_all": 0.47,
+            "end_pose": [
+              -0.73,
+              1.79
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:47:36.811Z",
+          "endedAt": "2026-12-29T03:47:54.821Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.97,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 14.38,
+            "fault_s": null,
+            "last_move_s": [
+              12.33,
+              12.33
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.41,
+            "near_end_all": 0.41,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -1.98,
+              -0.47
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "974c7e40-8633-4e37-8ad5-848e5baf8fd3",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:46:33.38+00:00",
+          "openedAt": "2026-12-29T03:46:48.381884+00:00",
+          "resolvedAt": "2026-12-29T03:47:47.38+00:00",
+          "downtimeSeconds": 74,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (cb18e411-88e8-4960-9e18-933331fbe112)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:46:33.391+00:00",
+              "messageId": "62090222-1643-41bd-8bc9-6a1d0a275fbc"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (cb18e411-88e8-4960-9e18-933331fbe112)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:46:33.385+00:00",
+              "messageId": "ff8aacf4-24d9-462f-a4fa-59b1d71055dc"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "29c3e552-c741-447a-bf7e-632acbc5fd22",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:47:29.66+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:47:34.357Z",
+        "confirmedAt": "2026-12-29T03:47:34.364Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:48:02.061Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 8,
+      "startedAt": "2026-12-29T03:48:02.079Z",
+      "referenceFromRun": 7,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:48:02.085Z",
+          "endedAt": "2026-12-29T03:49:08.531Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.81,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:48:11.939Z",
+            "confirmedAt": "2026-12-29T03:48:11.955Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 61.06,
+            "fault_s": 5.98,
+            "last_move_s": [
+              5.56,
+              5.56
+            ],
+            "still_rule_s": [
+              20.77,
+              20.77
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.37,
+            "near_end_all": 0.37,
+            "near_max_before_hits": 0.43,
+            "near_max_before_all": 0.43,
+            "end_pose": [
+              -1.93,
+              0.28
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:49:15.288Z",
+          "endedAt": "2026-12-29T03:49:26.911Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.76,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 7.85,
+            "fault_s": null,
+            "last_move_s": [
+              7.41,
+              7.41
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.33,
+            "near_end_all": 0.33,
+            "near_max_before_hits": 0.49,
+            "near_max_before_all": 0.49,
+            "end_pose": [
+              -0.17,
+              1.82
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "b80b29f5-7929-43a8-b88a-e496bb636a2e",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:48:12.38+00:00",
+          "openedAt": "2026-12-29T03:48:27.381567+00:00",
+          "resolvedAt": "2026-12-29T03:49:21.38+00:00",
+          "downtimeSeconds": 69,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (b4567a04-f43f-4278-9377-dd423cab1a58)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:48:11.957+00:00",
+              "messageId": "c11aa7d8-4342-4c98-bfc7-e19c99b7b6bf"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (b4567a04-f43f-4278-9377-dd423cab1a58)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:48:11.952+00:00",
+              "messageId": "b2adc186-4afc-4aad-ab71-273b231d5fdd"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "690960f6-2922-403b-93ae-7aff589f3911",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:49:08.208+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:49:12.848Z",
+        "confirmedAt": "2026-12-29T03:49:12.858Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:49:34.145Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 9,
+      "startedAt": "2026-12-29T03:49:34.163Z",
+      "referenceFromRun": 8,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:49:34.167Z",
+          "endedAt": "2026-12-29T03:51:00.045Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.47,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:49:41.798Z",
+            "confirmedAt": "2026-12-29T03:49:41.819Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 80.63,
+            "fault_s": 5.57,
+            "last_move_s": [
+              2.67,
+              3.29
+            ],
+            "still_rule_s": [
+              17.74,
+              18.36
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.4,
+            "near_end_all": 0.4,
+            "near_max_before_hits": 0.45,
+            "near_max_before_all": 0.45,
+            "end_pose": [
+              -0.57,
+              1.68
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            -2.0,
+            -0.5
+          ],
+          "startedAt": "2026-12-29T03:51:06.016Z",
+          "endedAt": "2026-12-29T03:51:22.163Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 3.1,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 12.56,
+            "fault_s": null,
+            "last_move_s": [
+              10.69,
+              10.69
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.39,
+            "near_end_all": 0.39,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -1.94,
+              -0.5
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "3f542228-7426-47f1-b133-ff2d06afc94f",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:49:41.38+00:00",
+          "openedAt": "2026-12-29T03:49:55.381103+00:00",
+          "resolvedAt": "2026-12-29T03:51:14.38+00:00",
+          "downtimeSeconds": 93,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (ad923074-0715-45ef-bd8c-56b04b359447)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:49:41.818+00:00",
+              "messageId": "97fe0e14-b495-4a6a-be84-ce1d58da92bd"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (ad923074-0715-45ef-bd8c-56b04b359447)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:49:41.813+00:00",
+              "messageId": "a38e2fb3-412e-4be6-8f13-8742d6c75a42"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "f9daa011-582c-413c-9c16-66e9b473f995",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:50:59.646+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 14.001,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:51:03.560Z",
+        "confirmedAt": "2026-12-29T03:51:03.588Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:51:30.243Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "number": 10,
+      "startedAt": "2026-12-29T03:51:30.262Z",
+      "referenceFromRun": 9,
+      "missions": [
+        {
+          "phase": "fault",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:51:30.268Z",
+          "endedAt": "2026-12-29T03:52:36.652Z",
+          "outcome": "aborted",
+          "error": null,
+          "metersDriven": 0.77,
+          "fault": {
+            "fault": "config",
+            "state": "on",
+            "at": "2026-12-29T03:51:38.583Z",
+            "confirmedAt": "2026-12-29T03:51:38.602Z",
+            "parameters": {
+              "robotRadiusMeters": 1.0
+            }
+          },
+          "probe": {
+            "fault": "config on",
+            "outcome": "aborted",
+            "ended_s": 61.97,
+            "fault_s": 6.39,
+            "last_move_s": [
+              5.77,
+              5.77
+            ],
+            "still_rule_s": [
+              20.79,
+              20.79
+            ],
+            "recoveries": 21,
+            "error_code": 208,
+            "error_msg": "",
+            "near_end_hits": 0.39,
+            "near_end_all": 0.39,
+            "near_max_before_hits": 0.42,
+            "near_max_before_all": 0.42,
+            "end_pose": [
+              -1.95,
+              0.25
+            ]
+          }
+        },
+        {
+          "phase": "recovery",
+          "goal": [
+            0.0,
+            2.0
+          ],
+          "startedAt": "2026-12-29T03:52:42.641Z",
+          "endedAt": "2026-12-29T03:52:54.138Z",
+          "outcome": "succeeded",
+          "error": null,
+          "metersDriven": 2.69,
+          "fault": null,
+          "probe": {
+            "fault": "none",
+            "outcome": "succeeded",
+            "ended_s": 7.79,
+            "fault_s": null,
+            "last_move_s": [
+              7.38,
+              7.38
+            ],
+            "still_rule_s": [
+              null,
+              null
+            ],
+            "recoveries": 0,
+            "error_code": 0,
+            "error_msg": "",
+            "near_end_hits": 0.35,
+            "near_end_all": 0.35,
+            "near_max_before_hits": 0.48,
+            "near_max_before_all": 0.48,
+            "end_pose": [
+              -0.14,
+              1.87
+            ]
+          }
+        }
+      ],
+      "incidents": [
+        {
+          "id": "af783b6b-6263-4d48-a0d6-98110f906391",
+          "cause": "configuration",
+          "candidates": [
+            "configuration"
+          ],
+          "ruleVersion": 1,
+          "stoppedAt": "2026-12-29T03:51:39.38+00:00",
+          "openedAt": "2026-12-29T03:51:54.381682+00:00",
+          "resolvedAt": "2026-12-29T03:52:48.38+00:00",
+          "downtimeSeconds": 69,
+          "evidence": [
+            {
+              "cause": "configuration",
+              "description": "global_costmap.robot_radius changed since the last successful mission (640e295f-91b4-40c3-aa25-d3f94609fe2b)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:51:38.602+00:00",
+              "messageId": "491a9c9c-a8e4-49c2-8d0e-03d541660c21"
+            },
+            {
+              "cause": "configuration",
+              "description": "local_costmap.robot_radius changed since the last successful mission (640e295f-91b4-40c3-aa25-d3f94609fe2b)",
+              "value": "0.22 -> 1.0",
+              "at": "2026-12-29T03:51:38.585+00:00",
+              "messageId": "6926c696-507b-46a5-a18a-03571976a9cb"
+            }
+          ],
+          "causeAtOpening": "unknown",
+          "missionId": "6358c625-bf00-4c9d-993d-d53509b80bb6",
+          "missionStatus": "aborted",
+          "missionEndedAt": "2026-12-29T03:52:36.19+00:00",
+          "missionReason": "NO_VALID_PATH (208)",
+          "trueCause": "configuration",
+          "detection": {
+            "by": "no movement",
+            "seconds": 15.002,
+            "limitSeconds": 20.0,
+            "withinLimit": true
+          }
+        }
+      ],
+      "faultOff": {
+        "fault": "config",
+        "state": "off",
+        "at": "2026-12-29T03:52:40.167Z",
+        "confirmedAt": "2026-12-29T03:52:40.176Z",
+        "parameters": {}
+      },
+      "apiErrors": 0,
+      "errors": [],
+      "endedAt": "2026-12-29T03:53:01.382Z",
+      "expectedCause": "configuration",
+      "givenCause": "configuration",
+      "incidentsOpened": 1,
+      "verdict": "right",
+      "passed": true,
+      "problems": []
+    }
+  ]
+}
