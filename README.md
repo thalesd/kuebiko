@@ -101,6 +101,7 @@ distance driven. That distance, and not the position, tells whether the robot mo
 ```bash
 scripts/test                     # unit, contract and integration tests, without the simulator
 scripts/measure obstacle 10      # cause a fault 10 times in the simulator and check every diagnosis
+scripts/measure obstacle 10 --api-off    # the same, with the API off during the fault and for 30 s more
 scripts/measure report           # rebuild docs/results/README.md
 ```
 

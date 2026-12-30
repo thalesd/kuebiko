@@ -1,5 +1,6 @@
 import sys
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -20,13 +21,19 @@ def mission(phase, outcome, start, fault=None, meters=3.2):
 def incident(cause="obstacle", opened=ENDED_AT, stopped="10:00:12", ended=ENDED_AT, resolved="10:01:10", name="a"):
     return {"id": name, "cause": cause, "candidates": [] if cause == "unknown" else [cause], "causeAtOpening": None,
             "stoppedAt": at(stopped), "openedAt": at(opened), "missionEndedAt": ended and at(ended),
-            "resolvedAt": resolved and at(resolved), "downtimeSeconds": 58.0 if resolved else None}
+            "resolvedAt": resolved and at(resolved), "downtimeSeconds": 58.0 if resolved else None,
+            "stoppedEarlier": False}
 
 
 def fault_run(*incidents, scenario="obstacle", outcome="aborted", fault=FAULT_AT, errors=(), number=1):
     return measure.judge(scenario, {"number": number, "errors": list(errors), "incidents": list(incidents), "missions": [
         mission("reference", "succeeded", "09:59:00"), mission("fault", outcome, "10:00:00", fault),
         mission("recovery", "succeeded", RECOVERY_AT)]})
+
+
+def api_off_run(*incidents, earlier=True, diagnosed=8.5):
+    return measure.judge("obstacle", {**fault_run(), "errors": [], "apiOffSeconds": 70.0, "diagnosedAfterStart": diagnosed,
+                                      "incidents": [{**incident, "stoppedEarlier": earlier} for incident in incidents]})
 
 
 def normal_run(*incidents, outcome="succeeded", meters=3.2):
@@ -103,6 +110,55 @@ class JudgeTests(unittest.TestCase):
         self.assertFalse(normal_run(meters=0.0)["passed"], "a robot already at its goal proves nothing")
 
 
+class ApiOffTests(unittest.TestCase):
+    late = incident(opened="10:00:50", stopped="10:00:50", ended="10:00:50")
+
+    def test_right(self):
+        run = api_off_run(self.late)
+        self.assertEqual(("right", True, []), (run["verdict"], run["passed"], run["problems"]))
+
+    def test_it_must_say_that_the_robot_stopped_earlier(self):
+        self.assertFalse(api_off_run(self.late, earlier=False)["passed"])
+        self.assertTrue(fault_run(incident())["passed"], "only with the API off")
+
+    def test_no_final_diagnosis_or_a_wrong_one(self):
+        self.assertFalse(api_off_run(self.late, diagnosed=None)["passed"])
+        self.assertEqual("wrong", api_off_run({**self.late, "cause": "configuration"})["verdict"])
+
+    def test_criteria(self):
+        right, late = api_off_run(self.late), api_off_run(self.late, diagnosed=None)
+        self.assertEqual(["pass"] * 3, statuses("obstacle-api-off", [right] * 10))
+        self.assertEqual(["pass", "pass", "FAIL"], statuses("obstacle-api-off", [right] * 9 + [late]))
+
+    def test_in_the_report_only_if_measured(self):
+        others = dict.fromkeys(measure.SCENARIOS)
+        self.assertNotIn("api-off", measure.report(others)[0])
+        text, _ = measure.report({**others, "obstacle-api-off": result([api_off_run(self.late)] * 10)})
+        self.assertIn("Diagnosis after starting the API, min / median / max: 8.50 / 8.50 / 8.50 s", text)
+
+    def test_the_api_is_not_asked_while_it_is_off(self):
+        class Off:
+            api_off = True  # Without get(): asking would fail.
+        measurement = measure.Measurement("obstacle", Off(), api_off=True)
+        measurement.new_run(1)
+        measurement.poll()
+        self.assertEqual(0, measurement.run["apiErrors"])
+
+
+class StartTests(unittest.TestCase):
+    def test_waits_for_the_first_telemetry(self):
+        class Robot(measure.System):
+            def __init__(self):
+                self.odometers = [None, None, 0.0]
+
+            def get(self, path):
+                return {"state": "Idle", "odometer": self.odometers.pop(0)}
+        robot = Robot()
+        with unittest.mock.patch("time.sleep"):
+            robot.wait_for_robot()
+        self.assertEqual([], robot.odometers)
+
+
 class CriteriaTests(unittest.TestCase):
     def test_nine_of_ten(self):
         right, unknown = fault_run(incident()), fault_run(incident("unknown"))
@@ -155,7 +211,7 @@ class ReportTests(unittest.TestCase):
 class ReadingTests(unittest.TestCase):
     def detail(self, cause, status, ended=None):
         return {"id": "a", "cause": cause, "candidates": [], "ruleVersion": 1, "stoppedAt": at("10:00:00"),
-                "openedAt": at("10:00:15"), "resolvedAt": None, "downtimeSeconds": None, "evidence": [],
+                "stoppedEarlier": False, "openedAt": at("10:00:15"), "resolvedAt": None, "downtimeSeconds": None, "evidence": [],
                 "mission": {"id": "m", "status": status, "endedAt": ended and at(ended), "reason": None}}
 
     def test_cause_at_opening(self):
