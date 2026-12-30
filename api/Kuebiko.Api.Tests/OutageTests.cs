@@ -21,8 +21,9 @@ public class OutageTests
         (_robot, _incident) = (outcome.Robot, outcome.Incident ?? _incident);
     }
 
-    private void Telemetry(double second, double odometer, Guid? mission) =>
-        Apply(new TelemetryMessage(Guid.NewGuid(), "tb3-01", At(second), new(new(0, 0, 0), odometer, 0, 90, null, mission)));
+    private void Telemetry(double second, double odometer, Guid? mission, double? moved = null) =>
+        Apply(new TelemetryMessage(Guid.NewGuid(), "tb3-01", At(second),
+            new(new(0, 0, 0), odometer, moved is { } at ? At(at) : null, 0, 90, null, mission)));
 
     private void Event(double second, RobotEventType type, Guid mission, bool late = false) =>
         Apply(new EventMessage(Guid.NewGuid(), "tb3-01", At(second), type, mission, null) { Late = late });
@@ -32,20 +33,20 @@ public class OutageTests
     {
         Event(0, RobotEventType.MissionStarted, A);
         Telemetry(1, 0, A);
-        Telemetry(2, 1, A);
-        Telemetry(3, 1, A);
+        Telemetry(2, 1, A, moved: 1.9);
+        Telemetry(3, 1, A, moved: 1.9);
         Event(4, RobotEventType.MissionAborted, A);
-        Assert.Equal((At(2), false), (_incident!.StoppedAt, _incident.StoppedEarlier));
+        Assert.Equal((At(1.9), false), (_incident!.StoppedAt, _incident.StoppedEarlier));
     }
 
     [Fact]
-    public void Movement_during_the_silence_makes_the_time_approximate()
+    public void Stop_during_the_silence_has_the_time_that_the_robot_gives()
     {
         Event(0, RobotEventType.MissionStarted, A);
         Telemetry(1, 0, A);
-        Telemetry(31, 1, A);
+        Telemetry(31, 1, A, moved: 7.5);
         Event(32, RobotEventType.MissionAborted, A);
-        Assert.Equal((At(31), true), (_incident!.StoppedAt, _incident.StoppedEarlier));
+        Assert.Equal((At(7.5), false), (_incident!.StoppedAt, _incident.StoppedEarlier));
     }
 
     [Fact]
@@ -53,17 +54,47 @@ public class OutageTests
     {
         Event(0, RobotEventType.MissionStarted, A);
         Telemetry(1, 0, A);
-        Telemetry(2, 1, A);
-        Telemetry(31, 1, null);
+        Telemetry(2, 1, A, moved: 1.9);
+        Telemetry(31, 1, null, moved: 1.9);
         Event(32, RobotEventType.MissionAborted, A);
-        Assert.Equal((At(2), false), (_incident!.StoppedAt, _incident.StoppedEarlier));
+        Assert.Equal((At(1.9), false), (_incident!.StoppedAt, _incident.StoppedEarlier));
     }
 
     [Fact]
-    public void Mission_that_started_unseen_makes_the_time_approximate()
+    public void Bridge_that_restarted_does_not_erase_the_last_movement()
     {
-        Telemetry(1, 0, null);
-        Telemetry(31, 1, null);
+        Event(0, RobotEventType.MissionStarted, A);
+        Telemetry(1, 0, A);
+        Telemetry(2, 1, A, moved: 1.9);
+        Telemetry(9, 0, A);
+        Event(10, RobotEventType.MissionAborted, A);
+        Assert.Equal((At(1.9), false), (_incident!.StoppedAt, _incident.StoppedEarlier));
+    }
+
+    [Fact]
+    public void Mission_that_started_and_stopped_unseen_has_the_time_that_the_robot_gives()
+    {
+        Telemetry(1, 1, null, moved: 0.5);
+        Telemetry(31, 3, null, moved: 12.25); // The adapter holds the events until it knows how the robot is now.
+        Event(30.5, RobotEventType.MissionStarted, B, late: true);
+        Event(30.5, RobotEventType.MissionAborted, B);
+        Assert.Equal((At(12.25), false), (_incident!.StoppedAt, _incident.StoppedEarlier));
+    }
+
+    [Fact]
+    public void Without_knowing_the_robot_before_the_movement_may_be_from_another_mission()
+    {
+        Telemetry(31, 3, null, moved: 12.25);
+        Event(32, RobotEventType.MissionStarted, B, late: true);
+        Event(32, RobotEventType.MissionAborted, B);
+        Assert.Equal((At(32), true), (_incident!.StoppedAt, _incident.StoppedEarlier));
+    }
+
+    [Fact]
+    public void Mission_that_started_unseen_and_never_moved_makes_the_time_approximate()
+    {
+        Telemetry(1, 1, null, moved: 0.5);
+        Telemetry(31, 1, null, moved: 0.5);
         Event(32, RobotEventType.MissionStarted, B, late: true);
         Event(32, RobotEventType.MissionAborted, B);
         Assert.Equal((At(32), true), (_incident!.StoppedAt, _incident.StoppedEarlier));

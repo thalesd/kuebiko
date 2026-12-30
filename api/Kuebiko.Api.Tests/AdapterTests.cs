@@ -43,7 +43,7 @@ public class AdapterTests
         _next[channel] = number + 1;
         var json = $$"""
             { "headerId": {{number}}, "timestamp": "{{Start.AddSeconds(second):yyyy-MM-ddTHH:mm:ss.fffZ}}",
-              "version": "{{(topic.StartsWith("vda") ? "3.0.1" : "1.0.0")}}",
+              "version": "{{(channel switch { "sensors" => "1.1.0", "config" => "1.0.0", _ => "3.0.1" })}}",
               "manufacturer": "ROBOTIS", "serialNumber": "tb3-01", {{body}} }
             """;
         var translation = Adapter.Translate(_state, MessageParser.Parse(topic, Encoding.UTF8.GetBytes(json)));
@@ -60,9 +60,9 @@ public class AdapterTests
             "operatingMode": "AUTOMATIC", "safetyState": { "activeEmergencyStop": "NONE", "fieldViolation": false }
             """, headerId);
 
-    private Translation Sensors(double second, string ratio = "0.12") =>
+    private Translation Sensors(double second, string ratio = "0.12", string lastMovedAt = "\"2026-12-30T10:59:58.250Z\"") =>
         Send(second, "kuebiko/v1/ROBOTIS/tb3-01/sensors", $$"""
-            "odometer": 14.35, "laser": { "totalBeams": 360, "validBeams": 342, "tooCloseBeams": 0, "nearObstacleRatio": {{ratio}} }
+            "odometer": 14.35, "lastMovedAt": {{lastMovedAt}}, "laser": { "totalBeams": 360, "validBeams": 342, "tooCloseBeams": 0, "nearObstacleRatio": {{ratio}} }
             """);
 
     private Translation Visualization(double second) =>
@@ -97,9 +97,19 @@ public class AdapterTests
         var sensors = Sensors(1);
         var visualization = Visualization(1);
         var telemetry = Assert.IsType<TelemetryMessage>(visualization.Messages[0]);
-        Assert.Equal(new Telemetry(new Pose(1.22, -0.44, 0.31), 14.35, 0.18, 76.5, 0.12, Guid.Parse(Mission)), telemetry.Telemetry);
+        Assert.Equal(new Telemetry(new Pose(1.22, -0.44, 0.31), 14.35, Start.AddSeconds(-1.75), 0.18, 76.5, 0.12, Guid.Parse(Mission)),
+            telemetry.Telemetry);
         Assert.Equal((sensors.Id, Start.AddSeconds(1)), (telemetry.Id, telemetry.Timestamp));
         Assert.Equal(Start, telemetry.BatterySource!.At);
+    }
+
+    [Fact]
+    public void A_robot_may_not_know_when_it_last_moved()
+    {
+        State(0, Running);
+        Sensors(1, lastMovedAt: "null");
+        Assert.Null(((TelemetryMessage)Visualization(1).Messages[0]).Telemetry.LastMovedAt);
+        Assert.Throws<ContractException>(() => Sensors(2, lastMovedAt: "\"2026-02-31T10:00:00.000Z\""));
     }
 
     [Fact]
@@ -176,6 +186,17 @@ public class AdapterTests
         Assert.True(((EventMessage)messages[1]).Late);
         Assert.Contains("reported late", ((EventMessage)messages[2]).Reason);
         Assert.Single(Second(62));
+    }
+
+    [Fact]
+    public void A_waiting_event_waits_through_the_state_of_a_robot_that_brakes()
+    {
+        Follow();
+        State(60, Depleted);
+        Assert.Empty(State(60.4, Depleted).Messages);
+        var messages = Second(61);
+        Assert.IsType<TelemetryMessage>(messages[0]);
+        Assert.Equal([(RobotEventType.MissionStarted, Mission), (RobotEventType.BatteryDepleted, Mission)], Events(messages));
     }
 
     [Fact]

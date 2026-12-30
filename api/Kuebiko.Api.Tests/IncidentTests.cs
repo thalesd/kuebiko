@@ -42,7 +42,7 @@ public class IncidentTests
 
     private Guid Telemetry(double second, double odometer, Guid? mission, double near = 0.3, double battery = 90) =>
         Apply(second, id => new TelemetryMessage(id, "tb3-01", At(second),
-            new Telemetry(new Pose(0, 0, 0), odometer, 0, battery, near, mission)));
+            new Telemetry(new Pose(0, 0, 0), odometer, odometer > _robot.Telemetry?.Odometer ? At(second) : _robot.LastMovedAt, 0, battery, near, mission)));
 
     private void Status(double second, bool online) =>
         Apply(second, id => new StatusMessage(id, "tb3-01", At(second), online));

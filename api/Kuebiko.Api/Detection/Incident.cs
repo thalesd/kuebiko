@@ -19,7 +19,7 @@ public sealed record Evidence(Cause Cause, string Description, string Value, Dat
 /// <summary>A robot that stopped. Its id is that of the message that opened it.</summary>
 public sealed record Incident(Guid Id, Guid? MissionId, DateTimeOffset StoppedAt, DateTimeOffset OpenedAt)
 {
-    /// <summary>Nobody was listening when it stopped: it was at <see cref="StoppedAt"/> or before.</summary>
+    /// <summary>The mission started while nobody was listening and may never have moved: it stopped at <see cref="StoppedAt"/> or before.</summary>
     public bool StoppedEarlier { get; init; }
 
     public DateTimeOffset? ResolvedAt { get; init; }

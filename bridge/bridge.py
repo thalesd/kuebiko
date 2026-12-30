@@ -26,7 +26,7 @@ from rclpy.time import Time
 from sensor_msgs.msg import LaserScan
 from tf2_ros import Buffer, TransformListener
 
-from contract import Headers, delivery, encode, topic
+from contract import Headers, delivery, encode, format_time, topic
 from logic import (Battery, InputLost, Inputs, Laser, MissionTracker, Odometer, Order, abort_reason, config_payload,
                    heading)
 
@@ -94,6 +94,7 @@ class Bridge(Node):
                                battery["movingDrainPerSecond"], battery["depletedAtPercent"])
         self.odometer, self.missions, self.order = Odometer(config["odometerStepMeters"]), MissionTracker(), Order()
         self.velocity = self.laser = self.position = self.depleted_mission = self.pending_abort = None
+        self.last_moved_at = None
         self.localized = self.driving = False
         self.state_id, self.state_at = None, -math.inf
         self.recovering = {}
@@ -131,7 +132,8 @@ class Bridge(Node):
         self.inputs.clock(Time.from_msg(message.header.stamp).nanoseconds / 1e9)
         self.inputs.seen(ODOMETRY, time.monotonic())
         position = message.pose.pose.position
-        self.odometer.update(position.x, position.y, any(self.recovering.values()))
+        if self.odometer.update(position.x, position.y, any(self.recovering.values())):
+            self.last_moved_at = format_time(datetime.now(timezone.utc))
         twist = message.twist.twist
         self.velocity = {"vx": round(twist.linear.x, 3), "vy": round(twist.linear.y, 3),
                          "omega": round(twist.angular.z, 3)}
@@ -171,7 +173,11 @@ class Bridge(Node):
             self.publish_state()
         # The same moment in both: that is how the API puts them together.
         moment = datetime.now(timezone.utc)
-        self.publisher.publish("sensors", {"odometer": round(self.odometer.total, 3), "laser": self.laser}, moment)
+        self.publisher.publish("sensors", {
+            "odometer": round(self.odometer.total, 3),
+            "lastMovedAt": self.last_moved_at,
+            "laser": self.laser,
+        }, moment)
         self.publisher.publish("visualization", {
             "referenceStateHeaderId": self.state_id,
             "mobileRobotPosition": self.position,

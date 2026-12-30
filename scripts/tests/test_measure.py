@@ -14,7 +14,7 @@ def at(clock):
 
 
 def mission(phase, outcome, start, fault=None, meters=3.2):
-    return {"phase": phase, "outcome": outcome, "startedAt": at(start), "metersDriven": meters, "error": None,
+    return {"phase": phase, "outcome": outcome, "startedAt": at(start), "endedAt": at(ENDED_AT), "metersDriven": meters, "error": None,
             "fault": fault and {"at": at(fault)}}
 
 
@@ -31,7 +31,7 @@ def fault_run(*incidents, scenario="obstacle", outcome="aborted", fault=FAULT_AT
         mission("recovery", "succeeded", RECOVERY_AT)]})
 
 
-def api_off_run(*incidents, earlier=True, diagnosed=8.5):
+def api_off_run(*incidents, earlier=False, diagnosed=8.5):
     return measure.judge("obstacle", {**fault_run(), "errors": [], "apiOffSeconds": 70.0, "diagnosedAfterStart": diagnosed,
                                       "incidents": [{**incident, "stoppedEarlier": earlier} for incident in incidents]})
 
@@ -111,15 +111,17 @@ class JudgeTests(unittest.TestCase):
 
 
 class ApiOffTests(unittest.TestCase):
-    late = incident(opened="10:00:50", stopped="10:00:50", ended="10:00:50")
+    late = incident(opened="10:00:50", stopped="10:00:12", ended="10:00:50")
 
     def test_right(self):
         run = api_off_run(self.late)
         self.assertEqual(("right", True, []), (run["verdict"], run["passed"], run["problems"]))
 
-    def test_it_must_say_that_the_robot_stopped_earlier(self):
-        self.assertFalse(api_off_run(self.late, earlier=False)["passed"])
-        self.assertTrue(fault_run(incident())["passed"], "only with the API off")
+    def test_the_robot_must_have_stopped_during_the_mission(self):
+        self.assertFalse(api_off_run(self.late, earlier=True)["passed"], "it must be exact")
+        for stopped, passed in (("09:59:59", False), ("10:00:32", True), ("10:00:50", False)):
+            with self.subTest(stopped):
+                self.assertEqual(passed, api_off_run({**self.late, "stoppedAt": at(stopped)})["passed"])
 
     def test_no_final_diagnosis_or_a_wrong_one(self):
         self.assertFalse(api_off_run(self.late, diagnosed=None)["passed"])

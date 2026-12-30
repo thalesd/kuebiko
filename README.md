@@ -36,7 +36,7 @@ You need Docker Engine with Compose, on Linux or inside WSL2. Run every command 
 FIXTURE=obstacle docker compose --profile fake up --build
 ```
 
-Open http://127.0.0.1:5090. The robot stops about 35 s into the recording. Other recordings are in
+Open http://127.0.0.1:5090. The robot stops about 45 s into the recording, and the incident opens 15 s later. Other recordings are in
 [fixtures/](fixtures/README.md).
 
 **With the simulator.** The first build downloads about 900 packages.
@@ -95,6 +95,10 @@ the API turns them into its own model, and the rules know nothing of the standar
 
 Kuebiko's own messages carry what the standard has no field for: the configuration, a summary of the laser and the
 distance driven. That distance, and not the position, tells whether the robot moves: localization drifts while it is boxed in.
+Every `sensors` message also has `lastMovedAt`, the time of the last movement by the clock of the robot, so the downtime
+is right even if the robot stopped while the API was off. The screen says "at least" when that is not certain, as when a
+mission started meanwhile and never moved. Update the bridge and the API together: each version of `sensors` is
+refused by the other.
 
 ## Test and measure
 

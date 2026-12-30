@@ -24,11 +24,16 @@ def prepare(records, start):
     headerId stays: with a newer timestamp, a number that goes back means that the robot restarted.
     """
     first = datetime.fromisoformat(records[0]["message"]["timestamp"])
+
+    def move(time):
+        return format_time(start + (datetime.fromisoformat(time) - first))
     ids = defaultdict(lambda: str(uuid.uuid4()), {"": ""})
     result = []
     for record in records:
         message = json.loads(json.dumps(record["message"]))
-        message["timestamp"] = format_time(start + (datetime.fromisoformat(message["timestamp"]) - first))
+        message["timestamp"] = move(message["timestamp"])
+        if message.get("lastMovedAt"):
+            message["lastMovedAt"] = move(message["lastMovedAt"])
         if "orderId" in message:
             message["orderId"] = ids[message["orderId"]]
         for error in message.get("errors", ()):

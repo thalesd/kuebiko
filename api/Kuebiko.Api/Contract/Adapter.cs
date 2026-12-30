@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -13,7 +14,8 @@ public enum OrderPhase { Active, Succeeded, Canceled, Aborted, BatteryDepleted }
 
 public sealed record OrderProgress(Guid Id, OrderPhase Phase);
 
-public sealed record SensorSummary(Guid Id, DateTimeOffset At, double Odometer, double? NearObstacleRatio);
+public sealed record SensorSummary(
+    Guid Id, DateTimeOffset At, double Odometer, DateTimeOffset? LastMovedAt, double? NearObstacleRatio);
 
 public sealed record Movement(DateTimeOffset At, long StateHeaderId, Pose Pose, double LinearSpeed);
 
@@ -93,9 +95,11 @@ public static class Adapter
         AdapterState state, Guid id, ContractMessage message, bool unobserved)
     {
         var (before, order) = (state.Order, ReadOrder(message));
-        // Whatever was waiting has waited long enough.
+        // The robot sends a state whenever it brakes, so a second one may come before the first telemetry.
+        var patient = state.Waiting is [var oldest, ..] && message.Timestamp - oldest.Timestamp <= Outdated;
         var messages = ImmutableArray.CreateBuilder<RobotMessage>();
-        messages.AddRange(state.Waiting);
+        if (!patient)
+            messages.AddRange(state.Waiting);
         var events = new List<EventMessage>();
         if (order is not null && order.Id != before?.Id)
             events.Add(new(IdOf(message, "started"), message.RobotId, message.Timestamp,
@@ -113,7 +117,7 @@ public static class Adapter
             Order = order,
             BatteryPercent = (double)message.Body["powerSupply"]!["stateOfCharge"]!,
             BatterySource = new(id, message.Timestamp),
-            Waiting = wait ? [.. events] : [],
+            Waiting = [.. patient ? state.Waiting : [], .. wait ? events : []],
         }, messages.ToImmutable());
     }
 
@@ -146,7 +150,16 @@ public static class Adapter
     };
 
     private static SensorSummary ReadSensors(Guid id, ContractMessage message) => new(id, message.Timestamp,
-        (double)message.Body["odometer"]!, (double?)message.Body["laser"]!["nearObstacleRatio"]);
+        (double)message.Body["odometer"]!, ReadLastMovedAt(message), (double?)message.Body["laser"]!["nearObstacleRatio"]);
+
+    private static DateTimeOffset? ReadLastMovedAt(ContractMessage message)
+    {
+        if ((string?)message.Body["lastMovedAt"] is not { } time)
+            return null;
+        // The schema accepts dates that do not exist.
+        return DateTimeOffset.TryParse(time, CultureInfo.InvariantCulture, out var at) ? at
+            : throw new ContractException($"{message.Topic}: lastMovedAt {time} is not a date");
+    }
 
     private static Movement? ReadMovement(ContractMessage message) =>
         // Optional in the standard. Without them there is nothing to follow.
@@ -166,7 +179,7 @@ public static class Adapter
             return (state, []);
         var mission = state.Order is { Phase: OrderPhase.Active } order ? order.Id : (Guid?)null;
         var telemetry = new TelemetryMessage(sensors.Id, robotId, sensors.At, new(
-            movement.Pose, sensors.Odometer, movement.LinearSpeed, battery, sensors.NearObstacleRatio, mission))
+            movement.Pose, sensors.Odometer, sensors.LastMovedAt, movement.LinearSpeed, battery, sensors.NearObstacleRatio, mission))
         {
             BatterySource = state.BatterySource,
         };

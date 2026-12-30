@@ -31,9 +31,11 @@ public sealed record StatusMessage(Guid Id, string RobotId, DateTimeOffset Times
     public bool TurnedOff { get; init; }
 }
 
+/// <param name="LastMovedAt">When the odometer last went up. Null if it has not since the bridge started.</param>
 /// <param name="NearObstacleRatio">Null when the laser measured nothing at all.</param>
 public sealed record Telemetry(
-    Pose Pose, double Odometer, double LinearSpeed, double BatteryPercent, double? NearObstacleRatio, Guid? MissionId);
+    Pose Pose, double Odometer, DateTimeOffset? LastMovedAt, double LinearSpeed, double BatteryPercent, double? NearObstacleRatio,
+    Guid? MissionId);
 
 public sealed record Pose(double X, double Y, double Yaw);
 

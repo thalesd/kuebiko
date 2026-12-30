@@ -44,10 +44,12 @@ public static class RobotMonitor
     private static Incident Open(
         RobotSnapshot robot, RobotMessage message, DateTimeOffset receivedAt, DetectionOptions options)
     {
-        // Time spent idle before the mission is not downtime.
-        var (last, earlier) = robot.LastAdvanceAt is { } advance && !(advance < robot.MissionStartedAt)
-            ? (advance, robot.LastAdvanceEarlier)
-            : (robot.MissionStartedAt ?? message.Timestamp, robot.MissionStartedEarlier);
+        // Time spent idle before the mission is not downtime. If the mission started while nobody was listening, a movement
+        // since then is taken as its own; without one, only the time when the mission was first heard of is certain.
+        var (last, earlier) = robot.LastMovedAt is { } moved
+            && (!(moved < robot.MissionStartedAt) || (robot.MissionStartedEarlier && moved > robot.MissionStartedAfter))
+                ? (moved, false)
+                : (robot.MissionStartedAt ?? message.Timestamp, robot.MissionStartedEarlier);
         var battery = Diagnosis.Battery(robot, message, options);
         return new(message.Id, robot.ActiveMissionId ?? robot.LastMissionId,
             last < message.Timestamp ? last : message.Timestamp, receivedAt)

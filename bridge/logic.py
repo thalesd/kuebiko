@@ -119,13 +119,16 @@ class Odometer:
         self.total, self._step, self._anchor = 0.0, step, None
 
     def update(self, x, y, recovering):
+        """True if it advanced."""
         if self._anchor is None or recovering:
             self._anchor = (x, y)
-            return
+            return False
         distance = math.dist(self._anchor, (x, y))
-        if distance >= self._step:
-            self.total += distance
-            self._anchor = (x, y)
+        if distance < self._step:
+            return False
+        self.total += distance
+        self._anchor = (x, y)
+        return True
 
 
 class MissionTracker:

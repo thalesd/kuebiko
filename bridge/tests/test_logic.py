@@ -149,6 +149,12 @@ class OdometerTest(unittest.TestCase):
         odometer.update(0.8, 0.0, recovering=False)
         self.assertAlmostEqual(1.1, odometer.total)
 
+    def test_tells_when_it_advances(self):
+        odometer = Odometer(step=0.05)
+        steps = [(0.0, False), (0.04, False), (0.06, False), (0.06, False), (0.3, True), (0.3, False)]
+        self.assertEqual([False, False, True, False, False, False],
+                         [odometer.update(x, 0.0, recovering) for x, recovering in steps])
+
 
 class MissionTrackerTest(unittest.TestCase):
     def test_life_of_a_mission(self):

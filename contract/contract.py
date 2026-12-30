@@ -7,7 +7,7 @@ from typing import NamedTuple
 
 from jsonschema import Draft202012Validator
 
-VDA_VERSION, OWN_VERSION = "3.0.1", "1.0.0"
+VDA_VERSION, CONFIG_VERSION, SENSORS_VERSION = "3.0.1", "1.0.0", "1.1.0"
 MANUFACTURER = "ROBOTIS"
 
 
@@ -23,8 +23,8 @@ CHANNELS = {
     "connection": Channel("vda5050/v3", VDA_VERSION, 1, True),
     "state": Channel("vda5050/v3", VDA_VERSION, 0, False),
     "visualization": Channel("vda5050/v3", VDA_VERSION, 0, False),
-    "config": Channel("kuebiko/v1", OWN_VERSION, 1, True),
-    "sensors": Channel("kuebiko/v1", OWN_VERSION, 0, False),
+    "config": Channel("kuebiko/v1", CONFIG_VERSION, 1, True),
+    "sensors": Channel("kuebiko/v1", SENSORS_VERSION, 0, False),
 }
 
 _VALIDATORS = {

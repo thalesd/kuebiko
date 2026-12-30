@@ -93,11 +93,13 @@ O erro continua em `errors` até outra missão começar. Assim, uma falha ocorri
 ```json
 {
   "odometer": 14.35,
+  "lastMovedAt": "2027-01-10T14:03:22.120Z",
   "laser": { "totalBeams": 360, "validBeams": 342, "tooCloseBeams": 0, "nearObstacleRatio": 0.12 }
 }
 ```
 
 - `odometer` é a distância percorrida em metros, medida pela odometria, **sem contar as manobras de recuperação** do Nav2 (girar, recuar). Só aumenta, exceto quando o `bridge` reinicia e ele volta a zero. O movimento é medido por ele, e não pela posição: com o robô cercado, a localização deriva e a posição muda com o robô parado (ver `docs/faults.md`). O VDA 5050 não tem um campo equivalente.
+- `lastMovedAt` é o horário do último avanço do `odometer`, pelo relógio do robô. Vem em **toda** mensagem, mesmo que o robô esteja parado há horas: quem começa a ouvir agora sabe desde quando ele não anda. É `null` se ele não andou desde que o `bridge` iniciou.
 - `validBeams`: leituras entre a distância mínima e a máxima do sensor.
 - `tooCloseBeams`: feixes sem leitura válida cuja última leitura válida estava a até 0,2 m da distância mínima. Contam como obstáculo próximo.
 - `nearObstacleRatio`: (válidas abaixo de 1,0 m + `tooCloseBeams`) ÷ (`validBeams` + `tooCloseBeams`), ou `null` se o divisor for zero.
@@ -142,8 +144,8 @@ Regras do estado:
 Regras do incidente:
 
 - Entrar em `Stopped` abre um incidente. Existe **no máximo um incidente aberto por robô**, garantido por índice único parcial no banco.
-- `stoppedAt` é o momento do último avanço do `odometer`, não o da detecção. Manobras de recuperação não contam como movimento. Se o robô não avançou nada na missão, é o início dela: o tempo ocioso anterior não é parada.
-- Se a API não estava recebendo dados quando o robô parou, `stoppedAt` é só o limite: ele parou naquele horário **ou antes**. O incidente diz isso (`stoppedEarlier`), e o tempo parado aparece como "pelo menos".
+- `stoppedAt` é o momento do último avanço do `odometer`, informado pelo robô em `lastMovedAt`, e não o da detecção. Vale também se a API estava fora do ar naquele momento. Manobras de recuperação não contam como movimento. Se o robô não avançou nada na missão, é o início dela: o tempo ocioso anterior não é parada.
+- Se a missão começou com a API fora do ar, um avanço posterior à última telemetria recebida é atribuído a ela. Se não houve avanço, ou se a API nunca tinha ouvido o robô, `stoppedAt` é só o limite, o horário em que a API soube da missão: ele parou naquele horário **ou antes**. O incidente diz isso (`stoppedEarlier`), e o tempo parado aparece como "pelo menos".
 - O incidente fecha quando uma missão avança 0,5 m ou termina com sucesso. Pode ser uma missão nova ou a mesma, se ela voltou a andar antes de abortar.
 - `downtime = resolvedAt - stoppedAt`. Essa é a métrica de negócio do projeto.
 - `Offline` durante um incidente não o fecha.

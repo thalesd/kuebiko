@@ -27,6 +27,13 @@ class PrepareTest(unittest.TestCase):
         self.assertEqual(self.now, moved[0])
         self.assertEqual([t - before[0] for t in before], [t - moved[0] for t in moved])
 
+    def test_the_last_movement_moves_with_the_rest(self):
+        def idle(records):
+            return [m["lastMovedAt"] and datetime.fromisoformat(m["timestamp"]) - datetime.fromisoformat(m["lastMovedAt"])
+                    for m in (r["message"] for r in records if r["channel"] == "sensors")]
+        self.assertTrue(any(idle(self.records)))
+        self.assertEqual(idle(self.records), idle(self.result))
+
     def test_missions_are_new_on_each_replay_and_stay_together(self):
         def missions(records):
             return [r["message"]["orderId"] for r in changes(records)]
@@ -73,6 +80,16 @@ class FixturesTest(unittest.TestCase):
                 with self.subTest(name=name, channel=channel):
                     ids = {r["message"]["headerId"] for r in load(FIXTURES / f"{name}.jsonl") if r["channel"] == channel}
                     self.assertEqual(set(range(min(ids), max(ids) + 1)), ids)
+
+    def test_the_last_movement_is_when_the_odometer_went_up(self):
+        for name in ("normal", "battery", "obstacle", "config"):
+            with self.subTest(name):
+                sensors = [r["message"] for r in load(FIXTURES / f"{name}.jsonl") if r["channel"] == "sensors"]
+                for before, now in zip(sensors, sensors[1:]):
+                    if now["odometer"] > before["odometer"]:
+                        self.assertTrue(before["timestamp"] <= now["lastMovedAt"] <= now["timestamp"], now)
+                    else:
+                        self.assertEqual(before["lastMovedAt"], now["lastMovedAt"])
 
     def story(self, name):
         return [phase(r["message"]) for r in changes(load(FIXTURES / f"{name}.jsonl"))]

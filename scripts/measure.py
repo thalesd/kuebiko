@@ -26,6 +26,7 @@ SCENARIOS = [*FAULTS, "normal"]
 EVENT_LIMIT, STILL_LIMIT = 5.0, 20.0
 API_OFF = "-api-off"  # Added to the name of a fault that happens while the API is off.
 API_OFF_AFTER, API_BACK_LIMIT = 30, 30.0  # Seconds off after the mission ended, and to give the cause once started.
+COAST_LIMIT = 3.0  # Seconds that a robot may still move after its mission ended.
 MIN_METERS = 1.0  # The goals are 3.2 m apart. A robot already at its goal succeeds without moving.
 MAX_RESTARTS = 3
 START_TIMEOUT, PROBE_TIMEOUT = 240, 400
@@ -113,8 +114,11 @@ def judge(scenario, run):
     if run.get("apiOffSeconds") is not None:
         if run["diagnosedAfterStart"] is None:
             problems.append(f"no final diagnosis {API_BACK_LIMIT:.0f} s after the API was started")
-        problems += [f"incident {i['id']} does not say that the robot stopped earlier"
-                     for i in caused if not i["stoppedEarlier"]]
+        # The probe saw the mission that the API did not.
+        unseen = fault_mission(run)
+        problems += [f"incident {i['id']} says that the robot stopped at {i['stoppedAt']}, and not during the mission"
+                     for i in caused if i["stoppedEarlier"] or seconds_between(unseen["startedAt"], i["stoppedAt"]) < 0
+                     or seconds_between(unseen["endedAt"], i["stoppedAt"]) > COAST_LIMIT]
     if len(run["incidents"]) != wanted_incidents:
         problems.append(f"{len(run['incidents'])} incidents instead of {wanted_incidents}")
     run.update(expectedCause=expected, givenCause=given, incidentsOpened=len(run["incidents"]),
@@ -194,7 +198,7 @@ def scenario_report(scenario, result):
               for by in ("event", "no movement")}
     if scenario.endswith(API_OFF):
         lines += [f"The API was off from before the mission until {API_OFF_AFTER} s after it ended. The delays in the table count "
-                  "from when the API heard of the fault, and the downtime does not include what it did not see.", ""]
+                  "from when the API heard of the fault. The downtime counts from the last movement, as the robot gives it.", ""]
     if scenario == "normal":
         lines += [f"- Runs: {len(runs)}, of which {sum(run['passed'] for run in runs)} without an incident or any problem"]
     else:

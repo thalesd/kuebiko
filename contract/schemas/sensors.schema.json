@@ -10,6 +10,7 @@
     "manufacturer",
     "serialNumber",
     "odometer",
+    "lastMovedAt",
     "laser"
   ],
   "properties": {
@@ -22,7 +23,7 @@
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
     },
     "version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "manufacturer": {
       "type": "string",
@@ -36,6 +37,14 @@
       "type": "number",
       "minimum": 0,
       "description": "Metres driven according to the wheels, without the recovery maneuvers of Nav2. Back to zero when the bridge restarts."
+    },
+    "lastMovedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+      "description": "When the odometer last went up, by the clock of the robot. In every message, however long ago it was. Null if it has not gone up since the bridge started."
     },
     "laser": {
       "type": "object",

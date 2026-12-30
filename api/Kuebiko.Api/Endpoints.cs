@@ -15,11 +15,11 @@ public sealed record OpenIncident(Guid Id, Cause Cause, DateTimeOffset StoppedAt
 
 public sealed record RobotDetail(
     string Id, RobotState State, OfflineReason? OfflineReason, double? BatteryPercent, Guid? MissionId, DateTimeOffset? LastSeenAt,
-    Pose? Pose, double? Odometer, double? LinearSpeed, double? NearObstacleRatio, RobotConfiguration? Configuration);
+    Pose? Pose, double? Odometer, DateTimeOffset? LastMovedAt, double? LinearSpeed, double? NearObstacleRatio, RobotConfiguration? Configuration);
 
 public sealed record RobotConfiguration(string Hash, DateTimeOffset Timestamp, JsonElement Values);
 
-/// <param name="StoppedEarlier">It stopped at <paramref name="StoppedAt"/> or before: nobody was listening then.</param>
+/// <param name="StoppedEarlier">It stopped at <paramref name="StoppedAt"/> or before: nobody was listening when its mission started.</param>
 public sealed record IncidentSummary(
     Guid Id, string RobotId, Guid? MissionId, Cause Cause, DateTimeOffset StoppedAt, bool StoppedEarlier,
     DateTimeOffset OpenedAt, DateTimeOffset? ResolvedAt, double? DowntimeSeconds)
@@ -71,7 +71,8 @@ public static class Endpoints
             var telemetry = robot.Telemetry;
             return Results.Ok(new RobotDetail(
                 robot.Id, registry.StateOf(robot), registry.OfflineReasonOf(robot), telemetry?.BatteryPercent, robot.ActiveMissionId,
-                robot.LastSeenAt, telemetry?.Pose, telemetry?.Odometer, telemetry?.LinearSpeed, telemetry?.NearObstacleRatio,
+                robot.LastSeenAt, telemetry?.Pose, telemetry?.Odometer, robot.LastMovedAt,
+                telemetry?.LinearSpeed, telemetry?.NearObstacleRatio,
                 config is null ? null : new(config.Hash, config.Timestamp, JsonElement.Parse(config.Values))));
         });
 

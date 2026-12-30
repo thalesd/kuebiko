@@ -216,7 +216,10 @@ public sealed class IntegrationTests : IAsyncLifetime
             await WaitForAsync(api, database => database.Incidents.CountAsync(row => row.RobotId == _robotId), 1);
             var open = (await GetAsync($"/api/incidents?robotId={_robotId}&status=open", api)).GetProperty("items")[0];
             Assert.Equal(cause, open.GetProperty("cause").GetString());
-            Assert.True(open.GetProperty("stoppedEarlier").GetBoolean());
+            // As the robot says, and not from when the API came back.
+            Assert.False(open.GetProperty("stoppedEarlier").GetBoolean());
+            Assert.Equal((DateTimeOffset)records[..NextTelemetry(records, failed)].Last(record => record.Channel == "sensors").Message["lastMovedAt"]!,
+                open.GetProperty("stoppedAt").GetDateTimeOffset());
             var mission = (await GetAsync($"/api/incidents/{open.GetProperty("id").GetGuid()}", api)).GetProperty("mission");
             Assert.Equal(records[failed].OrderId, mission.GetProperty("id").GetString());
         }

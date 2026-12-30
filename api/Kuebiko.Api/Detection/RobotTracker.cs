@@ -73,14 +73,11 @@ public static class RobotTracker
     private static (RobotSnapshot, ImmutableArray<MissionChange>) ApplyTelemetry(
         RobotSnapshot robot, TelemetryMessage message, DateTimeOffset receivedAt, DetectionOptions options)
     {
-        var advanced = message.Telemetry.Odometer > robot.Telemetry?.Odometer;
         robot = robot with
         {
             LastSeenAt = receivedAt,
             LastTelemetry = message,
-            LastAdvanceAt = advanced ? message.Timestamp : robot.LastAdvanceAt,
-            LastAdvanceEarlier = advanced
-                ? message.Timestamp - robot.LastTelemetry!.Timestamp > options.ObservationGap : robot.LastAdvanceEarlier,
+            LastMovedAt = message.Telemetry.LastMovedAt ?? robot.LastMovedAt,
             Samples = AddSample(robot.Samples, new(message.Timestamp, message.Telemetry.Odometer), options.StoppedWindow),
         };
         var reported = message.Telemetry.MissionId;
@@ -121,6 +118,8 @@ public static class RobotTracker
         return (robot with
         {
             ActiveMissionId = mission, MissionStartedAt = at, MissionStartedEarlier = late, Halted = false,
+            // The telemetry that tells of the robot now may have come before this event.
+            MissionStartedAfter = late ? robot.Samples.LastOrDefault(sample => sample.At < at)?.At : null,
         }, changes);
     }
 

@@ -19,9 +19,6 @@ public sealed class DetectionOptions
     public double ResumeDistanceMeters { get; set; } = 0.5;
     public double DepletedBatteryPercent { get; set; } = 5;
     public double ObstacleRatio { get; set; } = 0.8;
-
-    /// <summary>Between two telemetries. After a longer silence, when the robot moved is not known exactly.</summary>
-    public TimeSpan ObservationGap { get; set; } = TimeSpan.FromSeconds(3);
 }
 
 public sealed record OdometerSample(DateTimeOffset At, double Meters);
@@ -50,6 +47,9 @@ public sealed record RobotSnapshot(string Id)
     /// <summary>The mission was already running when it was first heard of, so it started before that time.</summary>
     public bool MissionStartedEarlier { get; init; }
 
+    /// <summary>If it started earlier: the last telemetry before it was heard of. Null if there was none.</summary>
+    public DateTimeOffset? MissionStartedAfter { get; init; }
+
     public Guid? LastMissionId { get; init; }
 
     /// <summary>The last mission was aborted or ran out of battery, and no other has started.</summary>
@@ -60,11 +60,8 @@ public sealed record RobotSnapshot(string Id)
     [JsonIgnore]
     public Telemetry? Telemetry => LastTelemetry?.Telemetry;
 
-    /// <summary>When the odometer last went up, by the clock of the robot.</summary>
-    public DateTimeOffset? LastAdvanceAt { get; init; }
-
-    /// <summary>It advanced during a silence, so the last movement may have been before that time.</summary>
-    public bool LastAdvanceEarlier { get; init; }
+    /// <summary>When the odometer last went up, as the robot says. Kept when the bridge restarts and no longer knows.</summary>
+    public DateTimeOffset? LastMovedAt { get; init; }
 
     /// <summary>The stopped window, preceded by the last sample before it. Times are from the robot.</summary>
     public ImmutableArray<OdometerSample> Samples { get; init; } = [];

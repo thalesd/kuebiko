@@ -18,7 +18,7 @@ BODIES = {
               "operatingMode": "AUTOMATIC", "safetyState": {"activeEmergencyStop": "NONE", "fieldViolation": False}},
     "visualization": {"referenceStateHeaderId": 120, "mobileRobotPosition": POSITION, "velocity": VELOCITY},
     "config": {"hash": "a" * 64, "values": {"local_costmap.robot_radius": 0.22}},
-    "sensors": {"odometer": 14.35, "laser": LASER},
+    "sensors": {"odometer": 14.35, "lastMovedAt": "2027-01-10T14:03:22.120Z", "laser": LASER},
 }
 
 
@@ -56,6 +56,8 @@ class ContractTest(unittest.TestCase):
                 self.rejects("sensors", {**BODIES["sensors"], "laser": {**LASER, field: value}})
         self.accepts("sensors", {**BODIES["sensors"], "laser": {**LASER, "nearObstacleRatio": None}})
         self.rejects("sensors", {**BODIES["sensors"], "odometer": -1})
+        self.accepts("sensors", {**BODIES["sensors"], "lastMovedAt": None})
+        self.rejects("sensors", {**BODIES["sensors"], "lastMovedAt": "2027-01-10T14:03:22.120"})
         self.rejects("config", {"hash": "abc", "values": {"a": 1}})
         self.rejects("config", {"hash": "a" * 64, "values": {}})
         self.rejects("connection", {"connectionState": "ASLEEP"})

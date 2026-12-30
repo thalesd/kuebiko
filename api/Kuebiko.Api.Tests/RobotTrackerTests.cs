@@ -33,7 +33,7 @@ public class RobotTrackerTests
 
     private void Telemetry(double second, double odometer, Guid? mission) =>
         Apply(second, new TelemetryMessage(Guid.NewGuid(), "tb3-01", At(second),
-            new Telemetry(new Pose(0, 0, 0), odometer, 0, 90, 0.3, mission)));
+            new Telemetry(new Pose(0, 0, 0), odometer, odometer > _robot.Telemetry?.Odometer ? At(second) : _robot.LastMovedAt, 0, 90, 0.3, mission)));
 
     private RobotState StateAt(double second) => RobotTracker.StateAt(_robot, At(second) + _skew, _options);
 
