@@ -1,5 +1,7 @@
 # Kuebiko
 
+[![Tests](https://github.com/thalesd/kuebiko/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/thalesd/kuebiko/actions/workflows/tests.yml)
+
 When a robot stops in the middle of a mission, Kuebiko tells an operator **that it stopped, since when, the probable
 cause and the evidence**. It is named after the Japanese scarecrow god who cannot walk but knows everything that happens.
 
@@ -108,6 +110,9 @@ scripts/measure obstacle 10      # cause a fault 10 times in the simulator and c
 scripts/measure obstacle 10 --api-off    # the same, with the API off during the fault and for 30 s more
 scripts/measure report           # rebuild docs/results/README.md
 ```
+
+GitHub runs `scripts/test` on every push to `main` and on every pull request. It includes recordings of real runs in the
+simulator, but not the simulator itself: that takes `scripts/measure`, on a machine of your own.
 
 ## Where things are
 
